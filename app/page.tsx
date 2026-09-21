@@ -1,28 +1,43 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-
-const palettes = [
-  { name: "Arcade / midnight", dark: true, onAction: "#171925", description: "Deeper indigo surfaces with jewel-like blue, violet, jade, bronze, and moss. Original text colors stay clear.", colors: ["#10121c", "#191d2b", "#e2e8ff", "#aeb9d7", "#333c55", "#889ce7"], strong: "#889ce7", subtle: "#252c40", border: "#72809f", accents: ["#889ce7", "#bb8cdf", "#4bb9a6", "#d48f65", "#a8bb62"] },
-  { name: "Arcade / daylight", description: "The light counterpart to Midnight: cool pale surfaces, indigo ink, and the same blue, violet, jade, bronze, and moss roles.", colors: ["#f1f3f9", "#ffffff", "#242b43", "#59647e", "#d4daea", "#3f55a4"], strong: "#3f55a4", subtle: "#e4e8f3", border: "#7c88a3", onAction: "#ffffff", dark: false, accents: ["#3f55a4", "#744196", "#146357", "#8d4925", "#4e6019"] },
-];
+import { FoundationStudies } from "./foundation-studies";
+import { motionPresets, type Motion } from "../design-system/interaction";
+import { shapePresets, shapeToCssVariables, type Shape, type BorderStyle, type Elevation } from "../design-system/shape";
+import { densityPresets, spacingScale, spacingToCssVariables, type Density } from "../design-system/spacing";
+import { fontCandidates, typeScales, type FontCandidate, type TypeScale } from "../design-system/typography";
+import { accentRoles, defaultTheme, themes, themeToCssVariables, tintedColor, type ColorRole, type ThemeId } from "../design-system/colors";
 
 export default function Home() {
-  const [compact, setCompact] = useState(false);
-  const [paletteIndex, setPaletteIndex] = useState(0);
-  const selectedPalette = palettes[paletteIndex];
-  const accents = selectedPalette.accents;
-  const status = selectedPalette.dark ? ["#9ece6a", "#e0af68", "#f7768e"] : ["#42682d", "#855f12", "#a13b45"];
-  const palette = ["Canvas", "Surface", "Ink", "Secondary", "Line", "Action"].map((label, i) => [label, selectedPalette.colors[i]]);
-  palette.push(["Selection", accents[1]], ["Links", accents[2]], ["Success", status[0]], ["Warning", status[1]], ["Error", status[2]], ["Highlight", accents[3]]);
-  palette.push(["Detail", accents[4]]);
-  const theme = Object.fromEntries([
-    ...["canvas", "surface", "ink", "secondary", "line", "action"].map((key, i) => [`--${key}`, selectedPalette.colors[i]]),
-    ["--strong", selectedPalette.strong], ["--subtle", selectedPalette.subtle], ["--input-border", selectedPalette.border],
-    ["--on-action", selectedPalette.onAction], ["colorScheme", selectedPalette.dark ? "dark" : "light"],
-    ["--success", status[0]], ["--warning", status[1]], ["--error", status[2]],
-    ...(accents ? [["--selection", accents[1]], ["--link", accents[2]], ["--highlight", accents[3]], ["--detail", accents[4]]] : []),
-  ]) as CSSProperties;
+  const [density, setDensity] = useState<Density>("comfortable");
+  const [motion, setMotion] = useState<Motion>("quick");
+  const [shape, setShape] = useState<Shape>("current");
+  const [borderStyle, setBorderStyle] = useState<BorderStyle>("standard");
+  const [elevation, setElevation] = useState<Elevation>("flat");
+  const spacing = densityPresets[density];
+  const [fontId, setFontId] = useState<FontCandidate>("current");
+  const [scaleId, setScaleId] = useState<TypeScale>("current");
+  const [headingWeight, setHeadingWeight] = useState(500);
+  const [readingText, setReadingText] = useState("Pick up where you left off. Your notes, files, and ideas are right here when you need them.");
+  const scale = typeScales[scaleId];
+  const [themeId, setThemeId] = useState<ThemeId>(defaultTheme);
+  const selectedPalette = themes[themeId];
+  const accents = accentRoles.map(role => selectedPalette.colors[role]);
+  const swatchRoles: [string, ColorRole][] = [
+    ["Canvas", "canvas"], ["Surface", "surface"], ["Ink", "text"],
+    ["Secondary", "textMuted"], ["Line", "border"], ["Action", "action"],
+    ["Selection", "selection"], ["Links", "link"], ["Success", "success"],
+    ["Warning", "warning"], ["Error", "error"], ["Highlight", "highlight"], ["Detail", "detail"],
+  ];
+  const palette = swatchRoles.map(([label, role]) => [label, selectedPalette.colors[role]]);
+  const theme = { ...themeToCssVariables(selectedPalette), ...spacingToCssVariables(density), fontFamily: fontCandidates[fontId].family,
+    ...shapeToCssVariables(shape, borderStyle, elevation, selectedPalette.colorScheme === "dark"),
+    "--type-heading": `${scale.heading}px`, "--type-heading-line": `${scale.headingLine}px`,
+    "--type-body": `${scale.body}px`, "--type-body-line": `${scale.bodyLine}px`,
+    "--type-label": `${scale.labelSize}px`, "--type-label-line": `${scale.labelLine}px`,
+    "--type-button": `${scale.button}px`, "--type-heading-weight": headingWeight,
+    "--motion-duration": `${motionPresets[motion].duration}ms`,
+  } as CSSProperties;
   const [hints, setHints] = useState(true);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [name, setName] = useState("Alex Morgan");
@@ -34,7 +49,7 @@ export default function Home() {
   const [savedEmail, setSavedEmail] = useState("alex@example.com");
 
   return (
-    <div style={theme} className={`workbench tokyo-spectrum arcade-tonal${compact ? " compact" : ""}${reduceMotion ? " reduce-motion" : ""}${hints ? "" : " hide-hints"}`}>
+    <div style={theme} className={`workbench tokyo-spectrum arcade-tonal${scaleId === "roomier" ? " type-roomier" : ""}${reduceMotion ? " reduce-motion" : ""}${hints ? "" : " hide-hints"}`}>
       <aside className="index">
         <a className="identity" href="#top"><span className="identity-mark" aria-hidden="true" />Common core</a>
         <p className="index-caption">Design system / study 03</p>
@@ -43,23 +58,67 @@ export default function Home() {
           <a href="#type"><span>02</span> Type</a>
           <a href="#color"><span>03</span> Color</a>
           <a href="#feedback"><span>04</span> Feedback</a>
+          <a href="#spacing"><span>05</span> Spacing</a>
+          <a href="#shape"><span>06</span> Shape</a>
+          <a href="#states"><span>07</span> States</a>
+          <a href="#motion"><span>08</span> Motion</a>
+          <a href="#icons"><span>09</span> Icons</a>
+          <a href="#review">Review</a>
         </nav>
         <div className="index-note"><span className="little-dot" /> An open draft<p>Precise. Functional.<br />Effortless.</p></div>
       </aside>
       <main id="top">
         <header className="page-heading">
           <div><p className="section-label">A fresh starting point</p><h1>Make yourself at home.</h1><p>Familiar controls. A little room to breathe.</p></div>
-          <label className="density"><input type="checkbox" checked={compact} onChange={e => setCompact(e.target.checked)} />Compact spacing</label>
+          <a className="text-button" href="#spacing">Review spacing</a>
         </header>
         <fieldset className="palette-picker">
           <legend>Theme</legend>
           <div className="theme-modes" role="group" aria-label="Primary theme appearance">
-            <button type="button" aria-pressed={paletteIndex === 0} onClick={() => setPaletteIndex(0)}>Midnight · Dark</button>
-            <button type="button" aria-pressed={paletteIndex === 1} onClick={() => setPaletteIndex(1)}>Daylight · Light</button>
+            <button type="button" aria-pressed={themeId === "midnight"} onClick={() => setThemeId("midnight")}>Midnight · Dark</button>
+            <button type="button" aria-pressed={themeId === "daylight"} onClick={() => setThemeId("daylight")}>Daylight · Light</button>
           </div>
           <p className="help" role="status">{selectedPalette.description}</p>
-          {accents && <div className="accent-study" aria-label="Five core colors">{accents.map((color, i) => <div key={color}><div style={{ background: `color-mix(in srgb, ${color} 12%, transparent)`, color, borderBottom: `2px solid ${color}` }} /><span>{["Action", "Selection", "Links", "Highlight", "Detail"][i]}</span><code>{color}</code></div>)}</div>}
+          {accents && <div className="accent-study" aria-label="Five core colors">{accents.map((color, i) => <div key={color}><div style={{ background: tintedColor(color), color, borderBottom: `2px solid ${color}` }} /><span>{["Action", "Selection", "Links", "Highlight", "Detail"][i]}</span><code>{color}</code></div>)}</div>}
         </fieldset>
+
+        <section className="type-controls" aria-labelledby="type-controls-title">
+          <div className="section-heading"><h2 id="type-controls-title">Typography study</h2><p>Provisional · Compare in both themes</p></div>
+          <div className="type-options">
+            <label>Font<select value={fontId} onChange={e => setFontId(e.target.value as FontCandidate)}>{Object.entries(fontCandidates).map(([id, font]) => <option key={id} value={id}>{font.label}</option>)}</select></label>
+            <label>Text size<select value={scaleId} onChange={e => setScaleId(e.target.value as TypeScale)}>{Object.entries(typeScales).map(([id, value]) => <option key={id} value={id}>{value.label}</option>)}</select></label>
+            <label>Heading weight<select value={headingWeight} onChange={e => setHeadingWeight(Number(e.target.value))}><option value={400}>Regular · 400</option><option value={500}>Medium · 500 (current)</option><option value={700}>Bold · 700</option></select></label>
+            <button className="text-button" onClick={() => { setFontId("current"); setScaleId("current"); setHeadingWeight(500); }}>Reset typography</button>
+          </div>
+          <p className="type-description" role="status">{fontCandidates[fontId].description} Changes apply throughout this page. Fonts are loaded locally; available weights may vary.</p>
+        </section>
+
+        <section id="spacing" className="study-section spacing-study" aria-labelledby="spacing-title">
+          <div className="section-heading"><h2 id="spacing-title"><span>05</span> Spacing & sizing</h2><p>Provisional · Fonts and colors stay the same</p></div>
+          <div className="theme-modes" role="group" aria-label="Component density">
+            {Object.entries(densityPresets).map(([id, preset]) => <button key={id} type="button" aria-pressed={density === id} onClick={() => setDensity(id as Density)}>{preset.label}</button>)}
+          </div>
+          <dl className="spacing-metrics" aria-live="polite">
+            <div><dt>Control minimum</dt><dd>{spacing.controlHeight}px</dd></div>
+            <div><dt>Label gap</dt><dd>{spacing.labelGap}px</dd></div>
+            <div><dt>Between fields</dt><dd>{spacing.fieldGap}px</dd></div>
+            <div><dt>Between groups</dt><dd>{spacing.groupGap}px</dd></div>
+            <div><dt>Panel padding</dt><dd>{spacing.panelPadding}px</dd></div>
+          </dl>
+          <div className="spacing-ruler" aria-label="Shared spacing scale in pixels">{spacingScale.map(value => <div key={value}><span aria-hidden="true" style={{width: value, height: value}} /><code>{value}px</code></div>)}</div>
+          <p className="type-description">Compare the controls below. Density changes padding and gaps, not font size. Controls can grow with their text; touch devices retain at least 44px button and input targets.</p>
+        </section>
+
+        <section id="shape" className="study-section" aria-labelledby="shape-title">
+          <div className="section-heading"><h2 id="shape-title"><span>06</span> Shape & depth</h2><p>Provisional · Current geometry is the starting point</p></div>
+          <div className="type-options">
+            <label>Corners<select value={shape} onChange={e => setShape(e.target.value as Shape)}>{Object.entries(shapePresets).map(([id, preset]) => <option key={id} value={id}>{preset.label} · {preset.control}px controls / {preset.panel}px panels</option>)}</select></label>
+            <label>Control borders<select value={borderStyle} onChange={e => setBorderStyle(e.target.value as BorderStyle)}><option value="standard">Standard · 1px</option><option value="defined">Defined · 2px</option></select></label>
+            <label>Panel depth<select value={elevation} onChange={e => setElevation(e.target.value as Elevation)}><option value="flat">Flat · Current</option><option value="raised">Subtle shadow</option></select></label>
+            <button className="text-button" onClick={() => {setShape("current"); setBorderStyle("standard"); setElevation("flat");}}>Reset shape</button>
+          </div>
+          <p className="type-description">Compare the form and controls below. Corners affect controls and panels; depth affects the form panel. Focus rings and circular status symbols keep their existing shape.</p>
+        </section>
 
         <section id="controls" className="study-section">
           <div className="section-heading"><h2><span>01</span> Controls</h2><p>Everyday pieces, in use.</p></div>
@@ -84,9 +143,11 @@ export default function Home() {
         <div className="foundation-grid">
           <section id="type" className="study-section type-study">
             <div className="section-heading"><h2><span>02</span> Type</h2><p>Readable at a glance.</p></div>
-            <div className="type-sample"><span className="measure">28 / 34</span><h3>Everything in its place.</h3></div>
-            <div className="type-sample"><span className="measure">16 / 26</span><p>Pick up where you left off. Your notes, files, and ideas are right here when you need them.</p></div>
-            <div className="type-sample"><span className="measure">13 / 20</span><small>Last edited today at 10:42</small></div>
+            <div className="type-sample"><span className="measure">{scale.heading} / {scale.headingLine}</span><h3>Everything in its place.</h3></div>
+            <div className="type-sample"><span className="measure">{scale.body} / {scale.bodyLine}</span><p>{readingText}</p></div>
+            <div className="type-sample"><span className="measure">{scale.labelSize} / {scale.labelLine}</span><small>Last edited today at 10:42</small></div>
+            <div className="legibility-sample"><span>Distinct characters</span><p>Il1 · O0 · rn m · a g · 0123456789</p><span>Numbers and punctuation</span><p>$1,249.00 · 10:42 · 87.5% · @ / &amp;</p></div>
+            <label className="sample-editor">Try your own text<textarea value={readingText} onChange={e => setReadingText(e.target.value)} rows={3} /></label>
           </section>
           <section id="color" className="study-section">
             <div className="section-heading"><h2><span>03</span> Color</h2><p>{selectedPalette.name} · Approved palette</p></div>
@@ -101,6 +162,12 @@ export default function Home() {
             <div className="notice error"><span className="notice-symbol" aria-hidden="true">!</span><div><h3>That email doesn’t look right</h3><p>Check the address and try again.</p></div></div>
           </div>
         </section>
+        <FoundationStudies motion={motion} setMotion={setMotion} reduced={reduceMotion} setReduced={setReduceMotion} summary={[
+          ["Color", selectedPalette.name, "Approved"],
+          ["Typography", `${fontCandidates[fontId].label} / ${typeScales[scaleId].label} / ${headingWeight} headings`, "Provisional"],
+          ["Spacing", spacing.label, "Provisional"],
+          ["Shape", `${shapePresets[shape].label} / ${borderStyle} borders / ${elevation}`, "Provisional"],
+        ]} />
         <footer>Common core <span>Midnight + Daylight · Approved color foundation</span></footer>
       </main>
     </div>
