@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { defaultTheme, themes, themeToCssVariables } from "../design-system/colors";
 
 export const metadata: Metadata = {
   title: "Common core — Design study",
@@ -12,7 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" style={themeToCssVariables(themes[defaultTheme])}>
       <body>
         {children}
       </body>
