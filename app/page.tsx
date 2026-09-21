@@ -1,175 +1,1033 @@
 "use client";
+import { useState, useRef, useEffect, type ReactNode } from "react";
+import * as DS from "../design-system/components";
+import type { ThemeId } from "../design-system/colors";
+import FoundationWorkbench from "./foundation-workbench";
+import { componentCatalog } from "../design-system/catalog";
 
-import { useState, type CSSProperties } from "react";
-import { FoundationStudies } from "./foundation-studies";
-import { motionPresets, type Motion } from "../design-system/interaction";
-import { shapePresets, shapeToCssVariables, type Shape, type BorderStyle, type Elevation } from "../design-system/shape";
-import { densityPresets, spacingScale, spacingToCssVariables, type Density } from "../design-system/spacing";
-import { fontCandidates, typeScales, type FontCandidate, type TypeScale } from "../design-system/typography";
-import { accentRoles, defaultTheme, themes, themeToCssVariables, tintedColor, type ColorRole, type ThemeId } from "../design-system/colors";
-
-export default function Home() {
-  const [density, setDensity] = useState<Density>("comfortable");
-  const [motion, setMotion] = useState<Motion>("quick");
-  const [shape, setShape] = useState<Shape>("current");
-  const [borderStyle, setBorderStyle] = useState<BorderStyle>("standard");
-  const [elevation, setElevation] = useState<Elevation>("flat");
-  const spacing = densityPresets[density];
-  const [fontId, setFontId] = useState<FontCandidate>("current");
-  const [scaleId, setScaleId] = useState<TypeScale>("current");
-  const [headingWeight, setHeadingWeight] = useState(500);
-  const [readingText, setReadingText] = useState("Pick up where you left off. Your notes, files, and ideas are right here when you need them.");
-  const scale = typeScales[scaleId];
-  const [themeId, setThemeId] = useState<ThemeId>(defaultTheme);
-  const selectedPalette = themes[themeId];
-  const accents = accentRoles.map(role => selectedPalette.colors[role]);
-  const swatchRoles: [string, ColorRole][] = [
-    ["Canvas", "canvas"], ["Surface", "surface"], ["Ink", "text"],
-    ["Secondary", "textMuted"], ["Line", "border"], ["Action", "action"],
-    ["Selection", "selection"], ["Links", "link"], ["Success", "success"],
-    ["Warning", "warning"], ["Error", "error"], ["Highlight", "highlight"], ["Detail", "detail"],
-  ];
-  const palette = swatchRoles.map(([label, role]) => [label, selectedPalette.colors[role]]);
-  const theme = { ...themeToCssVariables(selectedPalette), ...spacingToCssVariables(density), fontFamily: fontCandidates[fontId].family,
-    ...shapeToCssVariables(shape, borderStyle, elevation, selectedPalette.colorScheme === "dark"),
-    "--type-heading": `${scale.heading}px`, "--type-heading-line": `${scale.headingLine}px`,
-    "--type-body": `${scale.body}px`, "--type-body-line": `${scale.bodyLine}px`,
-    "--type-label": `${scale.labelSize}px`, "--type-label-line": `${scale.labelLine}px`,
-    "--type-button": `${scale.button}px`, "--type-heading-weight": headingWeight,
-    "--motion-duration": `${motionPresets[motion].duration}ms`,
-  } as CSSProperties;
-  const [hints, setHints] = useState(true);
-  const [reduceMotion, setReduceMotion] = useState(false);
-  const [name, setName] = useState("Alex Morgan");
-  const [email, setEmail] = useState("alex@example.com");
-  const [updates, setUpdates] = useState(true);
-  const [visibility, setVisibility] = useState("Team");
-  const [message, setMessage] = useState("");
-  const [savedName, setSavedName] = useState("Alex Morgan");
-  const [savedEmail, setSavedEmail] = useState("alex@example.com");
-
+function Specimen({
+  name,
+  children,
+  description,
+}: {
+  name: string;
+  children: ReactNode;
+  description?: string;
+}) {
   return (
-    <div style={theme} className={`workbench tokyo-spectrum arcade-tonal${scaleId === "roomier" ? " type-roomier" : ""}${reduceMotion ? " reduce-motion" : ""}${hints ? "" : " hide-hints"}`}>
-      <aside className="index">
-        <a className="identity" href="#top"><span className="identity-mark" aria-hidden="true" />Common core</a>
-        <p className="index-caption">Design system / study 03</p>
-        <nav aria-label="Specimens">
-          <a href="#controls"><span>01</span> Controls</a>
-          <a href="#type"><span>02</span> Type</a>
-          <a href="#color"><span>03</span> Color</a>
-          <a href="#feedback"><span>04</span> Feedback</a>
-          <a href="#spacing"><span>05</span> Spacing</a>
-          <a href="#shape"><span>06</span> Shape</a>
-          <a href="#states"><span>07</span> States</a>
-          <a href="#motion"><span>08</span> Motion</a>
-          <a href="#icons"><span>09</span> Icons</a>
-          <a href="#review">Review</a>
-        </nav>
-        <div className="index-note"><span className="little-dot" /> An open draft<p>Precise. Functional.<br />Effortless.</p></div>
-      </aside>
-      <main id="top">
-        <header className="page-heading">
-          <div><p className="section-label">A fresh starting point</p><h1>Make yourself at home.</h1><p>Familiar controls. A little room to breathe.</p></div>
-          <a className="text-button" href="#spacing">Review spacing</a>
-        </header>
-        <fieldset className="palette-picker">
-          <legend>Theme</legend>
-          <div className="theme-modes" role="group" aria-label="Primary theme appearance">
-            <button type="button" aria-pressed={themeId === "midnight"} onClick={() => setThemeId("midnight")}>Midnight · Dark</button>
-            <button type="button" aria-pressed={themeId === "daylight"} onClick={() => setThemeId("daylight")}>Daylight · Light</button>
+    <section
+      id={`component-${name}`}
+      data-component={name}
+      className="library-specimen"
+    >
+      <div className="library-specimen-heading">
+        <DS.Heading level={3}>{name}</DS.Heading>
+        {description && (
+          <DS.Text size="small" muted>
+            {description}
+          </DS.Text>
+        )}
+      </div>
+      <div className="library-specimen-body">{children}</div>
+    </section>
+  );
+}
+function ToastExample() {
+  const { notify } = DS.useToast();
+  return (
+    <DS.Inline>
+      <DS.Button
+        onClick={() =>
+          notify({
+            title: "Changes saved",
+            description: "Your preferences are up to date.",
+            tone: "success",
+          })
+        }
+      >
+        Show notification
+      </DS.Button>
+      <DS.Button
+        variant="secondary"
+        onClick={() =>
+          notify({
+            title: "Connection interrupted",
+            description: "Reconnect and try again.",
+            tone: "warning",
+            duration: 0,
+          })
+        }
+      >
+        Persistent notification
+      </DS.Button>
+    </DS.Inline>
+  );
+}
+function Library({
+  theme,
+  onThemeChange,
+  onFoundations,
+}: {
+  theme: ThemeId;
+  onThemeChange: (theme: ThemeId) => void;
+  onFoundations: () => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [message, setMessage] = useState("Ready to try the controls.");
+  const [busy, setBusy] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+  const [checked, setChecked] = useState(true);
+  const [switchOn, setSwitchOn] = useState(true);
+  const [radio, setRadio] = useState("team");
+  const [range, setRange] = useState(60);
+  const [search, setSearch] = useState("");
+  const [combo, setCombo] = useState("design");
+  const [tab, setTab] = useState("overview");
+  const [segment, setSegment] = useState("week");
+  const [page, setPage] = useState(1);
+  const [accordion, setAccordion] = useState<string[]>(["one"]);
+  const [expanded, setExpanded] = useState(false);
+  const [dialog, setDialog] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [popover, setPopover] = useState(false);
+  const [alert, setAlert] = useState(true);
+  const [tags, setTags] = useState(["Design", "Engineering"]);
+  const [sort, setSort] = useState<{
+    key: string;
+    direction: "ascending" | "descending";
+  }>({ key: "name", direction: "ascending" });
+  const [email, setEmail] = useState("");
+  const [formError, setFormError] = useState("");
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const options = [
+    { value: "personal", label: "Only me" },
+    { value: "team", label: "Team" },
+    { value: "everyone", label: "Everyone" },
+    { value: "archived", label: "Archived", disabled: true },
+  ];
+  const teams = [
+    { value: "design", label: "Design" },
+    { value: "engineering", label: "Engineering" },
+    { value: "research", label: "Research" },
+    { value: "operations", label: "Operations", disabled: true },
+  ];
+  const rows = [
+    {
+      id: "1",
+      name: "Interface foundations",
+      owner: "Alex Morgan",
+      status: "Ready",
+      count: 24,
+    },
+    {
+      id: "2",
+      name: "Component library",
+      owner: "Sam Rivera",
+      status: "In review",
+      count: 48,
+    },
+    {
+      id: "3",
+      name: "Usage guidelines",
+      owner: "Jules Park",
+      status: "Draft",
+      count: 12,
+    },
+  ];
+  const examples: Record<string, ReactNode> = {
+    DesignSystemProvider: (
+      <DS.Grid minWidth={200}>
+        {(["midnight", "daylight"] as const).map((mode) => (
+          <DS.DesignSystemProvider
+            key={mode}
+            theme={mode}
+            className="library-theme-sample"
+          >
+            <DS.Stack gap={12}>
+              <DS.Text>{mode === "midnight" ? "Midnight" : "Daylight"}</DS.Text>
+              <DS.Button
+                onClick={() => setMessage(`${mode} theme action activated.`)}
+              >
+                Save details
+              </DS.Button>
+            </DS.Stack>
+          </DS.DesignSystemProvider>
+        ))}
+      </DS.Grid>
+    ),
+    Button: (
+      <DS.Stack gap={16}>
+        <DS.Inline>
+          {(["primary", "secondary", "neutral", "danger", "text"] as const).map(
+            (variant) => (
+              <DS.Button
+                key={variant}
+                variant={variant}
+                onClick={() => setMessage(`${variant} action activated.`)}
+              >
+                {variant[0].toUpperCase() + variant.slice(1)}
+              </DS.Button>
+            ),
+          )}
+          <DS.Button disabled>Unavailable</DS.Button>
+        </DS.Inline>
+        <DS.Inline>
+          <DS.Button
+            loading={busy}
+            loadingLabel="Saving…"
+            onClick={() => {
+              setBusy(true);
+              timer.current = setTimeout(() => {
+                setBusy(false);
+                setMessage("Saved for this demonstration.");
+              }, 900);
+            }}
+          >
+            Try saving
+          </DS.Button>
+          <DS.Text size="small" muted>
+            Loading blocks repeat actions.
+          </DS.Text>
+        </DS.Inline>
+      </DS.Stack>
+    ),
+    IconButton: (
+      <DS.Inline>
+        <DS.IconButton
+          icon="plus"
+          label="Add item"
+          onClick={() => setMessage("Item added.")}
+        />
+        <DS.IconButton
+          icon="search"
+          label="Search items"
+          variant="secondary"
+          onClick={() => setMessage("Search action activated.")}
+        />
+        <DS.IconButton
+          icon="close"
+          label="Close example"
+          variant="text"
+          onClick={() => setMessage("Close action activated.")}
+        />
+        <DS.IconButton icon="more" label="More unavailable" disabled />
+      </DS.Inline>
+    ),
+    Icon: (
+      <DS.Inline>
+        {(
+          [
+            "plus",
+            "close",
+            "search",
+            "check",
+            "chevron-down",
+            "chevron-left",
+            "chevron-right",
+            "info",
+            "warning",
+            "menu",
+            "more",
+          ] as const
+        ).map((name) => (
+          <span key={name} title={name}>
+            <DS.Icon name={name} />
+          </span>
+        ))}
+      </DS.Inline>
+    ),
+    Link: (
+      <DS.Inline>
+        <DS.Link href="#component-Button">Jump to buttons</DS.Link>
+        <DS.Link href="https://example.com" target="_blank">
+          Example external link
+        </DS.Link>
+      </DS.Inline>
+    ),
+    TextField: (
+      <DS.Stack>
+        <form
+          className="ds-stack"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            const valid = event.currentTarget.checkValidity();
+            setFormError(valid ? "" : "Enter a valid email address.");
+            if (valid) setMessage("Email validated. Nothing was sent.");
+            else event.currentTarget.querySelector("input")?.focus();
+          }}
+        >
+          <DS.TextField
+            label="Email address"
+            type="email"
+            name="email"
+            required
+            placeholder="alex@example.com"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setFormError("");
+            }}
+            description="Used for account notifications."
+            error={formError}
+          />
+          <DS.Button type="submit">Validate email</DS.Button>
+        </form>
+        <DS.Grid>
+          <DS.TextField label="Read only" value="Member ID: 1042" readOnly />
+          <DS.TextField label="Disabled field" value="Unavailable" disabled />
+        </DS.Grid>
+      </DS.Stack>
+    ),
+    Textarea: (
+      <DS.Textarea
+        label="Notes"
+        name="notes"
+        maxLength={500}
+        placeholder="What should the team know?"
+        description="Up to 500 characters."
+      />
+    ),
+    Select: (
+      <DS.Select
+        label="Visibility"
+        options={options}
+        defaultValue="team"
+        name="visibility"
+      />
+    ),
+    Checkbox: (
+      <DS.Stack gap={8}>
+        <DS.Checkbox
+          label="Send me updates"
+          checked={checked}
+          onChange={(event) => setChecked(event.target.checked)}
+        />
+        <DS.Checkbox
+          label="Some items selected"
+          indeterminate
+          onChange={() => setMessage("Mixed checkbox activated.")}
+        />
+        <DS.Checkbox label="Unavailable preference" disabled />
+      </DS.Stack>
+    ),
+    RadioGroup: (
+      <DS.RadioGroup
+        label="Who can see your work?"
+        options={options}
+        value={radio}
+        onValueChange={setRadio}
+        name="gallery-visibility"
+      />
+    ),
+    Switch: (
+      <DS.Stack>
+        <DS.Switch
+          label="Enable notifications"
+          name="notifications"
+          checked={switchOn}
+          onCheckedChange={setSwitchOn}
+        />
+        <DS.Switch
+          label="Managed by your team"
+          checked
+          disabled
+          onCheckedChange={() => {}}
+        />
+      </DS.Stack>
+    ),
+    Slider: (
+      <DS.Slider
+        label="Volume"
+        value={range}
+        onValueChange={setRange}
+        formatValue={(value) => `${value}%`}
+      />
+    ),
+    NumberField: (
+      <DS.NumberField
+        label="Seats"
+        defaultValue={3}
+        min={1}
+        max={100}
+        step={1}
+        description="Between 1 and 100 seats."
+      />
+    ),
+    DateField: <DS.DateField label="Due date" defaultValue="2026-09-30" />,
+    FileUpload: (
+      <DS.FileUpload
+        label="Attach a file"
+        description="Local selection only; no upload occurs."
+        multiple
+        onChange={(event) =>
+          setMessage(
+            `${event.target.files?.length ?? 0} file(s) selected locally.`,
+          )
+        }
+      />
+    ),
+    SearchField: (
+      <DS.SearchField
+        label="Search projects"
+        value={search}
+        onValueChange={setSearch}
+        placeholder="Search by name"
+        description={
+          search ? `Searching for “${search}”` : "Type to try the clear action."
+        }
+      />
+    ),
+    Combobox: (
+      <DS.Combobox
+        label="Team"
+        options={teams}
+        value={combo}
+        onValueChange={setCombo}
+        placeholder="Find a team"
+        description="Type to filter; use arrow keys and Enter to choose."
+      />
+    ),
+    Tabs: (
+      <DS.Tabs
+        label="Project details"
+        items={[
+          {
+            value: "overview",
+            label: "Overview",
+            content: <DS.Text>A shared home for your team’s work.</DS.Text>,
+          },
+          {
+            value: "activity",
+            label: "Activity",
+            content: (
+              <DS.Text>Alex updated the component guidelines today.</DS.Text>
+            ),
+          },
+          {
+            value: "settings",
+            label: "Settings",
+            content: (
+              <DS.Text>Choose who can view and edit this project.</DS.Text>
+            ),
+          },
+          { value: "locked", label: "Archived", content: null, disabled: true },
+        ]}
+        value={tab}
+        onValueChange={setTab}
+      />
+    ),
+    SegmentedControl: (
+      <DS.SegmentedControl
+        label="Time period"
+        options={[
+          { value: "day", label: "Day" },
+          { value: "week", label: "Week" },
+          { value: "month", label: "Month" },
+        ]}
+        value={segment}
+        onValueChange={setSegment}
+      />
+    ),
+    Breadcrumbs: (
+      <DS.Breadcrumbs
+        items={[
+          { label: "Library", href: "#top" },
+          { label: "Navigation", href: "#group-navigation" },
+          { label: "Breadcrumbs" },
+        ]}
+      />
+    ),
+    Pagination: (
+      <DS.Stack gap={8}>
+        <DS.Pagination page={page} totalPages={12} onPageChange={setPage} />
+        <DS.Text size="small" muted>
+          Page {page} of 12
+        </DS.Text>
+      </DS.Stack>
+    ),
+    Navigation: (
+      <DS.Navigation
+        label="Sample navigation"
+        items={[
+          { label: "Library", href: "#top", current: true },
+          { label: "Forms", href: "#group-forms" },
+          { label: "Feedback", href: "#group-feedback" },
+        ]}
+      />
+    ),
+    Accordion: (
+      <DS.Accordion
+        label="Common questions"
+        items={[
+          {
+            id: "one",
+            title: "What is included?",
+            content: (
+              <DS.Text>
+                Shared components built on the approved Arcade base.
+              </DS.Text>
+            ),
+          },
+          {
+            id: "two",
+            title: "Can I use both themes?",
+            content: (
+              <DS.Text>
+                Yes. Midnight and Daylight share the same semantic color roles.
+              </DS.Text>
+            ),
+          },
+          {
+            id: "three",
+            title: "Unavailable item",
+            content: null,
+            disabled: true,
+          },
+        ]}
+        value={accordion}
+        onValueChange={setAccordion}
+      />
+    ),
+    Collapsible: (
+      <DS.Collapsible
+        title="Show project details"
+        open={expanded}
+        onOpenChange={setExpanded}
+      >
+        <DS.Text>Created by Alex Morgan. Last updated today.</DS.Text>
+      </DS.Collapsible>
+    ),
+    Disclosure: (
+      <DS.Disclosure summary="Read the usage note">
+        <DS.Text>
+          This native disclosure works without custom keyboard handling.
+        </DS.Text>
+      </DS.Disclosure>
+    ),
+    Dialog: (
+      <>
+        <DS.Button onClick={() => setDialog(true)}>Open dialog</DS.Button>
+        <DS.Dialog
+          open={dialog}
+          onOpenChange={setDialog}
+          title="Edit project"
+          description="Update the name used across your workspace."
+          footer={
+            <>
+              <DS.Button variant="text" onClick={() => setDialog(false)}>
+                Cancel
+              </DS.Button>
+              <DS.Button
+                onClick={() => {
+                  setDialog(false);
+                  setMessage("Project changes saved for this demonstration.");
+                }}
+              >
+                Save changes
+              </DS.Button>
+            </>
+          }
+        >
+          <DS.TextField
+            label="Project name"
+            defaultValue="Interface foundations"
+          />
+        </DS.Dialog>
+      </>
+    ),
+    Drawer: (
+      <>
+        <DS.Button variant="secondary" onClick={() => setDrawer(true)}>
+          Open details
+        </DS.Button>
+        <DS.Drawer
+          open={drawer}
+          onOpenChange={setDrawer}
+          title="Project details"
+          description="Everything you need to know."
+          footer={<DS.Button onClick={() => setDrawer(false)}>Done</DS.Button>}
+        >
+          <DS.DescriptionList
+            items={[
+              { term: "Owner", description: "Alex Morgan" },
+              { term: "Status", description: "Ready for review" },
+              { term: "Updated", description: "Today" },
+            ]}
+          />
+        </DS.Drawer>
+      </>
+    ),
+    Popover: (
+      <DS.Popover
+        label="View sharing"
+        title="Sharing settings"
+        open={popover}
+        onOpenChange={setPopover}
+      >
+        <DS.Stack gap={16}>
+          <DS.Text size="small">
+            Anyone on your team can view this project.
+          </DS.Text>
+          <DS.Button
+            variant="secondary"
+            onClick={() => {
+              setPopover(false);
+              setMessage("Sharing link copied for this demonstration.");
+            }}
+          >
+            Try share action
+          </DS.Button>
+        </DS.Stack>
+      </DS.Popover>
+    ),
+    Tooltip: (
+      <DS.Tooltip content="The time this project was last changed.">
+        <DS.Inline gap={8}>
+          <DS.Icon name="info" />
+          Last updated
+        </DS.Inline>
+      </DS.Tooltip>
+    ),
+    DropdownMenu: (
+      <DS.DropdownMenu
+        label="Project actions"
+        items={[
+          {
+            id: "edit",
+            label: "Edit project",
+            onSelect: () => setMessage("Edit project selected."),
+          },
+          {
+            id: "duplicate",
+            label: "Duplicate",
+            onSelect: () => setMessage("Duplicate selected."),
+          },
+          {
+            id: "archive",
+            label: "Archive",
+            disabled: true,
+            onSelect: () => {},
+          },
+          {
+            id: "remove",
+            label: "Remove",
+            destructive: true,
+            onSelect: () => setMessage("Remove selected. Nothing was deleted."),
+          },
+        ]}
+      />
+    ),
+    Alert: (
+      <DS.Stack gap={12}>
+        {alert ? (
+          <DS.Alert
+            title="All changes saved"
+            tone="success"
+            onDismiss={() => setAlert(false)}
+          >
+            Your team has the latest version.
+          </DS.Alert>
+        ) : (
+          <DS.Button variant="text" onClick={() => setAlert(true)}>
+            Restore notification
+          </DS.Button>
+        )}
+        <DS.Alert title="A connection is needed" tone="warning">
+          Your changes are waiting to sync.
+        </DS.Alert>
+        <DS.Alert title="Something needs attention" tone="error">
+          Check the email address and try again.
+        </DS.Alert>
+        <DS.Alert title="A helpful detail" tone="info">
+          You can change these preferences at any time.
+        </DS.Alert>
+      </DS.Stack>
+    ),
+    Badge: (
+      <DS.Inline>
+        {(["neutral", "info", "success", "warning", "error"] as const).map(
+          (tone, index) => (
+            <DS.Badge tone={tone} key={tone}>
+              {
+                ["Draft", "In progress", "Ready", "Needs review", "Failed"][
+                  index
+                ]
+              }
+            </DS.Badge>
+          ),
+        )}
+      </DS.Inline>
+    ),
+    Spinner: (
+      <DS.Inline>
+        <DS.Spinner label="Loading projects" />
+        <DS.Text size="small">Loading projects</DS.Text>
+      </DS.Inline>
+    ),
+    Progress: (
+      <DS.Stack>
+        <DS.Progress label="Files processed" value={range} />
+        <DS.Progress label="Preparing files" />
+      </DS.Stack>
+    ),
+    Skeleton: (
+      <div aria-busy="true" aria-label="Loading project summary">
+        <DS.Stack gap={12}>
+          <DS.Skeleton width="40%" height={24} />
+          <DS.Skeleton />
+          <DS.Skeleton width="75%" />
+        </DS.Stack>
+      </div>
+    ),
+    EmptyState: (
+      <DS.EmptyState
+        title="No projects yet"
+        description="Create a project to give your work a home."
+        icon={<DS.Icon name="plus" size={24} />}
+        action={
+          <DS.Button
+            onClick={() => setMessage("Create project action activated.")}
+          >
+            Create project
+          </DS.Button>
+        }
+      />
+    ),
+    ToastProvider: <ToastExample />,
+    Avatar: (
+      <DS.Inline>
+        <DS.Avatar name="Alex Morgan" size="small" />
+        <DS.Avatar name="Sam Rivera" />
+        <DS.Avatar name="Jules Park" size="large" />
+      </DS.Inline>
+    ),
+    DescriptionList: (
+      <DS.DescriptionList
+        items={[
+          { term: "Owner", description: "Alex Morgan" },
+          { term: "Visibility", description: "Team" },
+          {
+            term: "Status",
+            description: <DS.Badge tone="success">Ready</DS.Badge>,
+          },
+        ]}
+      />
+    ),
+    List: (
+      <DS.List
+        label="Project members"
+        items={[
+          {
+            id: "alex",
+            primary: "Alex Morgan",
+            secondary: "Designer",
+            leading: <DS.Avatar name="Alex Morgan" />,
+            trailing: <DS.Badge>Owner</DS.Badge>,
+          },
+          {
+            id: "sam",
+            primary: "Sam Rivera",
+            secondary: "Engineer",
+            leading: <DS.Avatar name="Sam Rivera" />,
+            trailing: <DS.Badge>Member</DS.Badge>,
+          },
+        ]}
+      />
+    ),
+    Table: (
+      <DS.Table
+        caption="Project library"
+        rows={rows}
+        rowKey={(row) => row.id}
+        sort={sort}
+        onSortChange={setSort}
+        columns={[
+          {
+            key: "name",
+            header: "Project",
+            cell: (row) => row.name,
+            sortValue: (row) => row.name,
+          },
+          { key: "owner", header: "Owner", cell: (row) => row.owner },
+          {
+            key: "status",
+            header: "Status",
+            cell: (row) => (
+              <DS.Badge tone={row.status === "Ready" ? "success" : "neutral"}>
+                {row.status}
+              </DS.Badge>
+            ),
+          },
+          {
+            key: "count",
+            header: "Items",
+            cell: (row) => row.count,
+            sortValue: (row) => row.count,
+            align: "end",
+          },
+        ]}
+      />
+    ),
+    Tag: (
+      <DS.Inline>
+        {tags.map((tag) => (
+          <DS.Tag
+            key={tag}
+            removeLabel={`Remove ${tag}`}
+            onRemove={() =>
+              setTags((current) => current.filter((value) => value !== tag))
+            }
+          >
+            {tag}
+          </DS.Tag>
+        ))}
+        <DS.Tag>Read only</DS.Tag>
+        <DS.Button
+          variant="text"
+          onClick={() => setTags(["Design", "Engineering"])}
+        >
+          Reset tags
+        </DS.Button>
+      </DS.Inline>
+    ),
+    Heading: (
+      <DS.Stack gap={16}>
+        <DS.Heading level={2}>Everything in its place.</DS.Heading>
+        <DS.Heading level={3}>A little room to breathe.</DS.Heading>
+      </DS.Stack>
+    ),
+    Text: (
+      <DS.Stack gap={8}>
+        <DS.Text>
+          Pick up where you left off. Your notes, files, and ideas are right
+          here.
+        </DS.Text>
+        <DS.Text muted size="small">
+          Last edited today at 10:42
+        </DS.Text>
+      </DS.Stack>
+    ),
+    VisuallyHidden: (
+      <DS.Text>
+        Extra context can be available to assistive technology.
+        <DS.VisuallyHidden>
+          {" "}
+          This sentence is visually hidden.
+        </DS.VisuallyHidden>
+      </DS.Text>
+    ),
+    Stack: (
+      <DS.Stack gap={8}>
+        {["First", "Second", "Third"].map((text) => (
+          <div className="library-layout-block" key={text}>
+            {text}
           </div>
-          <p className="help" role="status">{selectedPalette.description}</p>
-          {accents && <div className="accent-study" aria-label="Five core colors">{accents.map((color, i) => <div key={color}><div style={{ background: tintedColor(color), color, borderBottom: `2px solid ${color}` }} /><span>{["Action", "Selection", "Links", "Highlight", "Detail"][i]}</span><code>{color}</code></div>)}</div>}
-        </fieldset>
-
-        <section className="type-controls" aria-labelledby="type-controls-title">
-          <div className="section-heading"><h2 id="type-controls-title">Typography study</h2><p>Provisional · Compare in both themes</p></div>
-          <div className="type-options">
-            <label>Font<select value={fontId} onChange={e => setFontId(e.target.value as FontCandidate)}>{Object.entries(fontCandidates).map(([id, font]) => <option key={id} value={id}>{font.label}</option>)}</select></label>
-            <label>Text size<select value={scaleId} onChange={e => setScaleId(e.target.value as TypeScale)}>{Object.entries(typeScales).map(([id, value]) => <option key={id} value={id}>{value.label}</option>)}</select></label>
-            <label>Heading weight<select value={headingWeight} onChange={e => setHeadingWeight(Number(e.target.value))}><option value={400}>Regular · 400</option><option value={500}>Medium · 500 (current)</option><option value={700}>Bold · 700</option></select></label>
-            <button className="text-button" onClick={() => { setFontId("current"); setScaleId("current"); setHeadingWeight(500); }}>Reset typography</button>
+        ))}
+      </DS.Stack>
+    ),
+    Inline: (
+      <DS.Inline>
+        {["One", "Two", "Three"].map((text) => (
+          <DS.Badge key={text}>{text}</DS.Badge>
+        ))}
+      </DS.Inline>
+    ),
+    Grid: (
+      <DS.Grid minWidth={120}>
+        {["One", "Two", "Three"].map((text) => (
+          <div className="library-layout-block" key={text}>
+            {text}
           </div>
-          <p className="type-description" role="status">{fontCandidates[fontId].description} Changes apply throughout this page. Fonts are loaded locally; available weights may vary.</p>
-        </section>
-
-        <section id="spacing" className="study-section spacing-study" aria-labelledby="spacing-title">
-          <div className="section-heading"><h2 id="spacing-title"><span>05</span> Spacing & sizing</h2><p>Provisional · Fonts and colors stay the same</p></div>
-          <div className="theme-modes" role="group" aria-label="Component density">
-            {Object.entries(densityPresets).map(([id, preset]) => <button key={id} type="button" aria-pressed={density === id} onClick={() => setDensity(id as Density)}>{preset.label}</button>)}
-          </div>
-          <dl className="spacing-metrics" aria-live="polite">
-            <div><dt>Control minimum</dt><dd>{spacing.controlHeight}px</dd></div>
-            <div><dt>Label gap</dt><dd>{spacing.labelGap}px</dd></div>
-            <div><dt>Between fields</dt><dd>{spacing.fieldGap}px</dd></div>
-            <div><dt>Between groups</dt><dd>{spacing.groupGap}px</dd></div>
-            <div><dt>Panel padding</dt><dd>{spacing.panelPadding}px</dd></div>
-          </dl>
-          <div className="spacing-ruler" aria-label="Shared spacing scale in pixels">{spacingScale.map(value => <div key={value}><span aria-hidden="true" style={{width: value, height: value}} /><code>{value}px</code></div>)}</div>
-          <p className="type-description">Compare the controls below. Density changes padding and gaps, not font size. Controls can grow with their text; touch devices retain at least 44px button and input targets.</p>
-        </section>
-
-        <section id="shape" className="study-section" aria-labelledby="shape-title">
-          <div className="section-heading"><h2 id="shape-title"><span>06</span> Shape & depth</h2><p>Provisional · Current geometry is the starting point</p></div>
-          <div className="type-options">
-            <label>Corners<select value={shape} onChange={e => setShape(e.target.value as Shape)}>{Object.entries(shapePresets).map(([id, preset]) => <option key={id} value={id}>{preset.label} · {preset.control}px controls / {preset.panel}px panels</option>)}</select></label>
-            <label>Control borders<select value={borderStyle} onChange={e => setBorderStyle(e.target.value as BorderStyle)}><option value="standard">Standard · 1px</option><option value="defined">Defined · 2px</option></select></label>
-            <label>Panel depth<select value={elevation} onChange={e => setElevation(e.target.value as Elevation)}><option value="flat">Flat · Current</option><option value="raised">Subtle shadow</option></select></label>
-            <button className="text-button" onClick={() => {setShape("current"); setBorderStyle("standard"); setElevation("flat");}}>Reset shape</button>
-          </div>
-          <p className="type-description">Compare the form and controls below. Corners affect controls and panels; depth affects the form panel. Focus rings and circular status symbols keep their existing shape.</p>
-        </section>
-
-        <section id="controls" className="study-section">
-          <div className="section-heading"><h2><span>01</span> Controls</h2><p>Everyday pieces, in use.</p></div>
-          <div className="control-layout">
-            <form className="profile" onSubmit={e => { e.preventDefault(); setSavedName(name.trim()); setSavedEmail(email); setMessage("Your details have been saved for this preview."); }}>
-              <div className="profile-heading"><div className="avatar" aria-hidden="true">{(name.trim() || "A").slice(0, 1).toUpperCase()}</div><div><h3>Your details</h3><p>A small place to try things out.</p></div></div>
-              <label className="field"><span>Name</span><input required value={name} onChange={e => setName(e.target.value)} autoComplete="name" pattern=".*\S.*" /></label>
-              <label className="field"><span>Email address</span><input required type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label>
-              <div className="form-actions"><button className="button primary" type="submit">Save details <span aria-hidden="true">↗</span></button><button className="text-button" type="button" onClick={() => {setName(savedName); setEmail(savedEmail); setMessage("Edits discarded.");}}>Discard edits</button></div>
-              <p className="form-message" role="status">{message || "Changes stay in this preview."}</p>
-            </form>
-            <div className="control-examples">
-              <fieldset><legend>Visibility</legend><p className="help">Who can see your work?</p><div className="choice-group">{["Only me", "Team", "Everyone"].map(option => <label key={option} className={visibility === option ? "choice selected" : "choice"}><input type="radio" name="visibility" value={option} checked={visibility === option} onChange={() => setVisibility(option)} />{option}</label>)}</div></fieldset>
-              <div className="preference"><div><label htmlFor="updates">Keep me in the loop</label><p className="help">A summary when something changes.</p></div><button type="button" id="updates" className="toggle" role="switch" aria-checked={updates} onClick={() => setUpdates(!updates)}><span /></button></div>
-              <div className="check-examples"><label><input type="checkbox" checked={hints} onChange={e => setHints(e.target.checked)} />Show helpful hints</label><label><input type="checkbox" checked={reduceMotion} onChange={e => setReduceMotion(e.target.checked)} />Reduce motion</label></div>
-              <div className="button-examples"><button className="button secondary" onClick={() => setMessage("Another item added to this preview.")}>Add another <span aria-hidden="true">+</span></button><button className="button" disabled>Unavailable</button></div>
-              <p className="help">Try the controls, or tab through them.</p>
-            </div>
-          </div>
-        </section>
-
-        <div className="foundation-grid">
-          <section id="type" className="study-section type-study">
-            <div className="section-heading"><h2><span>02</span> Type</h2><p>Readable at a glance.</p></div>
-            <div className="type-sample"><span className="measure">{scale.heading} / {scale.headingLine}</span><h3>Everything in its place.</h3></div>
-            <div className="type-sample"><span className="measure">{scale.body} / {scale.bodyLine}</span><p>{readingText}</p></div>
-            <div className="type-sample"><span className="measure">{scale.labelSize} / {scale.labelLine}</span><small>Last edited today at 10:42</small></div>
-            <div className="legibility-sample"><span>Distinct characters</span><p>Il1 · O0 · rn m · a g · 0123456789</p><span>Numbers and punctuation</span><p>$1,249.00 · 10:42 · 87.5% · @ / &amp;</p></div>
-            <label className="sample-editor">Try your own text<textarea value={readingText} onChange={e => setReadingText(e.target.value)} rows={3} /></label>
-          </section>
-          <section id="color" className="study-section">
-            <div className="section-heading"><h2><span>03</span> Color</h2><p>{selectedPalette.name} · Approved palette</p></div>
-            <div className="palette">{palette.map(([label, hex]) => <div key={label}><div className="color-chip" style={{background: hex}} /><span>{label}</span><code>{hex}</code></div>)}</div>
-          </section>
+        ))}
+      </DS.Grid>
+    ),
+    Container: (
+      <DS.Container>
+        <div className="library-layout-block">
+          Centered content with consistent gutters.
         </div>
-        <section id="feedback" className="study-section">
-          <div className="section-heading"><h2><span>04</span> Feedback</h2><p>Say what happened. Make the next step clear.</p></div>
-          <div className="feedback-grid">
-            <div className="notice success"><span className="notice-symbol" aria-hidden="true">✓</span><div><h3>All changes saved</h3><p>You’re up to date.</p></div></div>
-            <div className="notice warning"><span className="notice-symbol" aria-hidden="true">!</span><div><h3>A connection is needed</h3><p>Your changes are waiting to sync.</p></div></div>
-            <div className="notice error"><span className="notice-symbol" aria-hidden="true">!</span><div><h3>That email doesn’t look right</h3><p>Check the address and try again.</p></div></div>
+      </DS.Container>
+    ),
+    Separator: (
+      <DS.Stack gap={16}>
+        <DS.Text>One group of content</DS.Text>
+        <DS.Separator />
+        <DS.Text>Another group of content</DS.Text>
+      </DS.Stack>
+    ),
+    Card: (
+      <DS.Card
+        title="Interface foundations"
+        description="A shared visual language."
+        footer={
+          <DS.Button
+            variant="secondary"
+            onClick={() => setMessage("Project opened for this demonstration.")}
+          >
+            View project
+          </DS.Button>
+        }
+      >
+        <DS.Text>Precise in its construction. Effortless in use.</DS.Text>
+      </DS.Card>
+    ),
+  };
+  const filtered = componentCatalog
+    .map((group) => ({
+      ...group,
+      components: group.components.filter((component) =>
+        `${component.name} ${component.description}`
+          .toLowerCase()
+          .includes(query.toLowerCase()),
+      ),
+    }))
+    .filter((group) => group.components.length);
+  return (
+    <DS.DesignSystemProvider
+      theme={theme}
+      reducedMotion={reducedMotion}
+      className="library-shell"
+    >
+      <a className="library-skip" href="#library-content">
+        Skip to components
+      </a>
+      <aside className="library-sidebar">
+        <a href="#top" className="library-brand">
+          Common core<span>Arcade component library</span>
+        </a>
+        <DS.Navigation
+          label="Component groups"
+          items={componentCatalog.map((group) => ({
+            label: group.label,
+            href: `#group-${group.id}`,
+          }))}
+        />
+        <div className="library-sidebar-bottom">
+          <DS.Badge tone="success">Base approved</DS.Badge>
+          <DS.Text size="small" muted>
+            Midnight + Daylight
+          </DS.Text>
+          <DS.Button variant="text" onClick={onFoundations}>
+            Foundation studies
+          </DS.Button>
+        </div>
+      </aside>
+      <main id="library-content" className="library-main">
+        <header id="top" className="library-header">
+          <div>
+            <p className="library-eyebrow">THE SHARED LIBRARY</p>
+            <h1>
+              Familiar pieces.
+              <br />
+              Ready to build with.
+            </h1>
+            <DS.Text muted>
+              Explore the complete component set. Every example uses the
+              approved Arcade foundations.
+            </DS.Text>
           </div>
-        </section>
-        <FoundationStudies motion={motion} setMotion={setMotion} reduced={reduceMotion} setReduced={setReduceMotion} summary={[
-          ["Color", selectedPalette.name, "Approved"],
-          ["Typography", `${fontCandidates[fontId].label} / ${typeScales[scaleId].label} / ${headingWeight} headings`, "Provisional"],
-          ["Spacing", spacing.label, "Provisional"],
-          ["Shape", `${shapePresets[shape].label} / ${borderStyle} borders / ${elevation}`, "Provisional"],
-        ]} />
-        <footer>Common core <span>Midnight + Daylight · Approved color foundation</span></footer>
+          <DS.SegmentedControl
+            label="Color theme"
+            options={[
+              { value: "midnight", label: "Midnight" },
+              { value: "daylight", label: "Daylight" },
+            ]}
+            value={theme}
+            onValueChange={(value) => onThemeChange(value as ThemeId)}
+          />
+        </header>
+        <div className="library-toolbar">
+          <DS.SearchField
+            label="Find a component"
+            value={query}
+            onValueChange={setQuery}
+            placeholder="Search components"
+          />
+          <DS.Checkbox
+            label="Reduce motion"
+            checked={reducedMotion}
+            onChange={(event) => setReducedMotion(event.target.checked)}
+          />
+        </div>
+        <p role="status" className="library-status">
+          {message}
+        </p>
+        {filtered.length === 0 && (
+          <DS.EmptyState
+            title="No matching components"
+            description="Try another component name."
+            action={
+              <DS.Button onClick={() => setQuery("")}>Clear search</DS.Button>
+            }
+          />
+        )}
+        {filtered.map((group) => (
+          <section
+            key={group.id}
+            id={`group-${group.id}`}
+            className="library-group"
+          >
+            <div className="library-group-heading">
+              <DS.Heading>{group.label}</DS.Heading>
+              <DS.Text muted size="small">
+                {group.description}
+              </DS.Text>
+            </div>
+            <div className="library-examples">
+              {group.components.map((component) => (
+                <Specimen
+                  key={component.name}
+                  name={component.name}
+                  description={component.description}
+                >
+                  {examples[component.name]}
+                </Specimen>
+              ))}
+            </div>
+          </section>
+        ))}
+        <footer className="library-footer">
+          <DS.Text size="small" muted>
+            Common core ·{" "}
+            {componentCatalog.reduce(
+              (count, group) => count + group.components.length,
+              0,
+            )}{" "}
+            components · Approved Arcade base
+          </DS.Text>
+        </footer>
       </main>
-    </div>
+    </DS.DesignSystemProvider>
+  );
+}
+export default function Home() {
+  const [theme, setTheme] = useState<ThemeId>("midnight");
+  const [foundations, setFoundations] = useState(false);
+  return foundations ? (
+    <>
+      <div className="library-return">
+        <button type="button" onClick={() => setFoundations(false)}>
+          ← Back to component library
+        </button>
+      </div>
+      <FoundationWorkbench />
+    </>
+  ) : (
+    <DS.DesignSystemProvider theme={theme}>
+      <DS.ToastProvider>
+        <Library
+          theme={theme}
+          onThemeChange={setTheme}
+          onFoundations={() => setFoundations(true)}
+        />
+      </DS.ToastProvider>
+    </DS.DesignSystemProvider>
   );
 }

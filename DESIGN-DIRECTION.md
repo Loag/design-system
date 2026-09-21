@@ -13,7 +13,7 @@ The user approved Arcade / midnight and Arcade / daylight as the locked-in theme
 
 ## Approved palettes
 
-The implementation source of truth is `design-system/colors.ts`. Both themes share named color roles and CSS variables, consumed by the preview. Usage and treatment rules are documented in `design-system/README.md`. Typography, spacing, shape, and motion remain provisional.
+The implementation source of truth is `design-system/colors.ts`. Both themes share named color roles and CSS variables, consumed by the preview. Usage and treatment rules are documented in `design-system/README.md`. The base foundations are approved as recorded below.
 
 Midnight: canvas `#10121c`, surface `#191d2b`, ink `#e2e8ff`, secondary text `#aeb9d7`, line `#333c55`, input border `#72809f`, subtle `#252c40`. Accents: `#889ce7`, `#bb8cdf`, `#4bb9a6`, `#d48f65`, `#a8bb62`.
 
@@ -23,14 +23,34 @@ Daylight: canvas `#f1f3f9`, surface `#ffffff`, ink `#242b43`, secondary text `#5
 
 [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme) is the user's favorite theme and informed the use of cool dark backgrounds with multiple color roles.
 
+## Base complete — September 21, 2026
+
+The user approved the remaining foundations and declared the design-system base complete. This approval locks the current defaults and demonstrated interaction treatments:
+
+| Foundation         | Approved baseline                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Colors             | Arcade Midnight (default) and Daylight                                                                       |
+| Typography         | Trebuchet MS / Segoe UI / sans-serif; Current scale; 500 heading weight                                      |
+| Type scale         | Heading 28/34px, body 16/26px, label 13/20px, button 14px                                                    |
+| Spacing            | 4, 8, 12, 16, 24, 32, 48px scale; Comfortable density                                                        |
+| Sizing             | 44px minimum controls; 8px label, 24px field, 32px group gaps; 24px panel padding                            |
+| Shape              | Current: 5px controls, 7px panels, 4px small corners; 1px borders; flat panels                               |
+| Motion             | Quick: 140ms; user and system reduced-motion preferences disable animation and transitions                   |
+| Icons              | 20px default, 2px stroke; 44px icon-button targets                                                           |
+| Interaction states | Existing hover, pressed, focus, disabled, loading, and validation treatments; 2px focus ring with 4px offset |
+
+Alternate workbench settings remain comparison options, not replacement approved defaults. The loading demo remains a local 900ms simulation.
+
+Base approval is separate from component-library implementation and a complete accessibility audit. The v1 library implementation is tracked in `design-system/catalog.ts` and documented in `design-system/COMPONENTS.md`. It uses the approved baseline.
+
 ## Workflow
 
-The foundation review pass is complete: interaction-state samples, local loading and validation demos, selectable motion timing, reduced-motion handling, icon sizing/alignment, and a consolidated review table are available. Only colors are approved. All other foundations remain provisional until the user evaluates them together. Do not infer approval from the request to complete the studies.
-
-Shape and depth are under review: Current, Crisp, and Soft corner treatments; 1px versus 2px control borders; flat versus subtly raised panels. Default to Current, 1px, and flat. These remain provisional pending user review.
-
-Spacing and sizing are under review: a 4–48px shared scale with Comfortable and Compact density presets. Comfortable is the initial default; neither preset is approved yet. Density controls padding, gaps, and minimum control sizes independently of font and theme choices.
-
-Typography is currently under review through local font, size, and heading-weight controls. The original Trebuchet stack remains the default; no font or scale is approved yet. Colors remain locked. Review character distinction, reading rhythm, and control labels in both themes before choosing typography.
+Use the approved baseline for future component work. Revisit foundation choices only when requested. The workbench retains comparison controls; temporary selections reset on reload.
 
 Iterate in the local preview. The user handles Git.
+
+## Component library — September 21, 2026
+
+The implementation scope covers all 51 components in `design-system/catalog.ts`: actions, forms, navigation, disclosures and overlays, feedback, data display, and layout/type. Every component has a live gallery example. A standalone React package and declarations are built locally. The user will review after implementation; this does not imply approval of new component designs.
+
+At the user’s request, the unused Cloudflare/Sites and database starter infrastructure has been removed. The preview uses plain React/Vite and the component package has only React as a peer dependency.
