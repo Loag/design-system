@@ -4,6 +4,7 @@ await copyFile(
   "dist-library/styles.css",
 );
 await copyFile("design-system/COMPONENTS.md", "dist-library/README.md");
+await copyFile("LICENSE", "dist-library/LICENSE");
 await writeFile("dist-library/types/styles.css.d.ts", "export {};\n");
 await writeFile(
   "dist-library/package.json",
@@ -11,6 +12,7 @@ await writeFile(
     {
       name: "@loag/design-system",
       version: "0.1.0",
+      license: "Apache-2.0",
       type: "module",
       description:
         "React components with TypeScript declarations and built-in Midnight and Daylight themes.",

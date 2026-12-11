@@ -30,7 +30,8 @@ test("the packed library builds and renders in a separate React consumer", async
     const { stdout } = await npm(
       "pack", join(root, "dist-library"), "--json", "--offline",
     );
-    const [{ filename }] = JSON.parse(stdout);
+    const [{ filename, files }] = JSON.parse(stdout);
+    assert.ok(files.some(({ path }) => path === "LICENSE"));
     await npm(
       "install", `./${filename}`, "--offline", "--legacy-peer-deps",
       "--no-audit", "--no-fund",
