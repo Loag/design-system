@@ -47,6 +47,8 @@ npm test
 - `npm run build:library` generates the package in `dist-library/`.
 - `npm run start` previews the static build locally.
 
+Dependabot PRs targeting `master` are squash-merged after CI passes for the current PR head and base. Automatic merges cover stable patch and minor npm upgrades confined to the two package files. Major upgrades, prereleases, and other manifest changes stay in review.
+
 ## Documentation deployment
 
 Before the first release, set **Settings → Pages → Source** to **GitHub Actions**. Each release tag deploys the verified site to the `/design-system/` project path. The deployment job reports the site URL. See [GitHub's Pages publishing setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
@@ -68,9 +70,9 @@ See [LICENSE](LICENSE) for the Apache 2.0 license.
 | `site/gallery/` | Interactive component gallery and foundation studies. |
 | `site/prerender.tsx` | Build-time HTML rendering entry point. |
 | `design-system/` | React components, component catalog, shared styles, and foundation tokens. |
-| `scripts/` | HTML generation for the docs and manifest generation for the React package. |
+| `scripts/` | Docs generation, package assembly, and Dependabot merge checks. |
 | `.github/workflows/` | Verification, GitHub Packages publishing, and GitHub Pages deployment. |
 | `.github/dependabot.yml` | Weekly npm dependency update checks. |
-| `tests/` | Static site, package consumer, rendered markup, and interaction checks. |
+| `tests/` | Static site, package consumer, rendered markup, interaction, and Dependabot checks. |
 
 See the [foundation documentation](design-system/README.md) and [design direction](DESIGN-DIRECTION.md) for the tokens and visual baseline.
