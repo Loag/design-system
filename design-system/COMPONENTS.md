@@ -6,7 +6,7 @@ The complete v1 library contains 51 components. It uses the approved Arcade Midn
 
 The package uses ESM and requires React 19. Import the stylesheet once from your app's entry point or root layout.
 
-Run `npm run build` in the repository to build the gallery and `dist-library/`. Run `npm pack ./dist-library` to produce an installable local archive (nothing is published). Install that archive in a React application, then:
+The package is published to GitHub Packages. Map the `@loag` scope to `https://npm.pkg.github.com` in your app's `.npmrc`, authenticate with a GitHub token that has `read:packages`, and run `npm install @loag/design-system`. Then:
 
 ```tsx
 import {
