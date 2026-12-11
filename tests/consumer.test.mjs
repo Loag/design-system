@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { Window } from "happy-dom";
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL("../", import.meta.url));
 
@@ -72,6 +73,21 @@ createRoot(document.getElementById("root")!).render(app);
       join(directory, "index.html"),
       '<div id="root"></div><script type="module" src="/main.ts"></script>',
     );
+    const parser = new (new Window().DOMParser)();
+    const examples = [];
+    for (const page of ["", "button", "text-field", "dialog", "table"]) {
+      const path = page ? `components/${page}/index.html` : "index.html";
+      const html = await readFile(join(root, "dist", path), "utf8");
+      const document = parser.parseFromString(html, "text/html");
+      const snippets = [...document.querySelectorAll("pre code")];
+      const source = snippets.find(({ textContent }) =>
+        textContent.startsWith('"use client";'),
+      )?.textContent;
+      assert.ok(source, `the docs page ${path} has a React example`);
+      const file = `docs-${page || "quickstart"}.tsx`;
+      await writeFile(join(directory, file), source);
+      examples.push(file);
+    }
     await exec(
       process.execPath,
       [
@@ -90,6 +106,7 @@ createRoot(document.getElementById("root")!).render(app);
         "--types",
         "react",
         "main.ts",
+        ...examples,
       ],
       { cwd: directory },
     );

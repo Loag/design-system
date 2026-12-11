@@ -1,11 +1,20 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import Home from "./page";
-import "./globals.css";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import DocsSite, { docsPages } from "./docs/site";
 import "../design-system/components/styles.css";
-import "./library.css";
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <Home />
-  </StrictMode>,
-);
+import "./docs/styles.css";
+
+const root = document.getElementById("root")!;
+const path = root.dataset.page ?? window.location.pathname.replace(/^\/+|\/+$/g, "");
+const page = docsPages.find((entry) => entry.path === path) ?? docsPages[0];
+document.title = `${page.title} | Common core`;
+
+if (page.path === "gallery") {
+  void import("./docs/gallery").then(({ default: Gallery }) => {
+    createRoot(root).render(<StrictMode><Gallery /></StrictMode>);
+  });
+} else {
+  const site = <StrictMode><DocsSite path={page.path} /></StrictMode>;
+  if (root.hasChildNodes()) hydrateRoot(root, site);
+  else createRoot(root).render(site);
+}

@@ -7,12 +7,13 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build && npm run build:library",
+    "build": "npm run build:docs && npm run build:library",
     "start": "vite preview --host 127.0.0.1",
     "test": "npm run build && node --test tests/*.test.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "build:library": "vite build --mode library && tsc -p tsconfig.library.json && node scripts/package-library.mjs"
+    "build:library": "vite build --mode library && tsc -p tsconfig.library.json && node scripts/package-library.mjs",
+    "build:docs": "vite build --base=./ && vite build --ssr app/docs/static.tsx --outDir dist/.prerender --emptyOutDir && node scripts/render-docs.mjs"
   },
   "dependencies": {
     "react": "19.2.6",
