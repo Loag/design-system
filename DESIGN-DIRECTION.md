@@ -4,12 +4,12 @@ Shared visual foundations and UI components across applications. Application wor
 
 ## Approved foundation — September 18, 2026
 
-The user approved Arcade / midnight and Arcade / daylight as the locked-in theme pair. Midnight is the default dark theme; Daylight is its light counterpart. All other palette options have been removed at the user's request. Use this pair for future component work and revisit the color direction only when asked.
+Arcade Midnight and Daylight are the supported themes. Midnight is the default dark theme, and Daylight is its light counterpart. Use this pair for component work.
 
-- Precise, functional, effortless; avoid brutalism and a luxurious presentation.
+- Favor precise, functional controls and restrained styling.
 - Preserve readable text, outlined inputs, and restrained 12% tinted accent fills (20% on hover where currently used).
 - Keep the dark/light switch and consistent blue, violet, jade, bronze, and moss roles across both themes.
-- The approved visual direction does not imply that the full component library, token architecture, or accessibility audit is complete.
+- Validate component behavior and accessibility as part of component development.
 
 ## Approved palettes
 
@@ -21,11 +21,11 @@ Daylight: canvas `#f1f3f9`, surface `#ffffff`, ink `#242b43`, secondary text `#5
 
 ## Reference
 
-[Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme) is the user's favorite theme and informed the use of cool dark backgrounds with multiple color roles.
+[Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme) informed the use of cool dark backgrounds with multiple color roles.
 
 ## Base complete — September 21, 2026
 
-The user approved the remaining foundations and declared the design-system base complete. This approval locks the current defaults and demonstrated interaction treatments:
+The foundation baseline defines the default values and interaction treatments.
 
 | Foundation         | Approved baseline                                                                                            |
 | ------------------ | ------------------------------------------------------------------------------------------------------------ |
@@ -39,18 +39,18 @@ The user approved the remaining foundations and declared the design-system base 
 | Icons              | 20px default, 2px stroke; 44px icon-button targets                                                           |
 | Interaction states | Existing hover, pressed, focus, disabled, loading, and validation treatments; 2px focus ring with 4px offset |
 
-Alternate workbench settings remain comparison options, not replacement approved defaults. The loading demo remains a local 900ms simulation.
+Use the workbench to compare alternate settings. The loading demo runs a local 900ms simulation.
 
-Base approval is separate from component-library implementation and a complete accessibility audit. The v1 library implementation is tracked in `design-system/catalog.ts` and documented in `design-system/COMPONENTS.md`. It uses the approved baseline.
+The v1 library follows this baseline. See `design-system/catalog.ts` for the component inventory and `design-system/COMPONENTS.md` for component behavior and accessibility notes.
 
 ## Workflow
 
-Use the approved baseline for future component work. Revisit foundation choices only when requested. The workbench retains comparison controls; temporary selections reset on reload.
+Use the baseline for new component work. Workbench selections reset on reload.
 
-Iterate in the local preview. The user handles Git.
+Use the local gallery to review component and foundation changes.
 
 ## Component library — September 21, 2026
 
-The implementation scope covers all 51 components in `design-system/catalog.ts`: actions, forms, navigation, disclosures and overlays, feedback, data display, and layout/type. Every component has a live gallery example. A standalone React package and declarations are built locally. The user will review after implementation; this does not imply approval of new component designs.
+The gallery covers all 51 components in `design-system/catalog.ts`, including actions, forms, navigation, disclosures and overlays, feedback, data display, layout, and typography. The library build produces a standalone React package with TypeScript declarations.
 
-At the user’s request, the unused Cloudflare/Sites and database starter infrastructure has been removed. The preview uses plain React/Vite and the component package has only React as a peer dependency.
+The documentation site uses React and Vite. The component package declares React as its sole peer dependency.

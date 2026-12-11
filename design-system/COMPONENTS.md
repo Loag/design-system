@@ -135,6 +135,6 @@ Dialogs require browsers with `HTMLDialogElement.showModal`. Menus, popovers, an
 
 ## Review and validation
 
-`npm run dev` opens the local gallery, with a specimen for every catalog component. Theme switching, component search, and reduced motion controls apply to the gallery. Foundation comparison studies remain available separately. These do not replace approved component defaults.
+`npm run dev` starts the documentation site. Choose **Gallery** to see a specimen for every catalog component and try theme switching, search, and reduced motion. The foundation workbench offers controls for comparing alternate settings.
 
 `npm test` builds both outputs and runs server-markup, public-package, and DOM interaction tests. `npm run typecheck` verifies the complete project. `npm run lint` checks source quality. DOM tests exercise keyboard handlers, controlled updates, validation relationships, dismissal, and timer cleanup; they do not replace manual browser, screen-reader, or full accessibility certification.
