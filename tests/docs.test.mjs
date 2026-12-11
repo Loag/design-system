@@ -30,6 +30,12 @@ test("docs pages have static content and working links at the GitHub Pages proje
     if (path === "components/") {
       assert.equal(document.querySelectorAll(".docs-component-card").length, 51);
     }
+    if (path === "") {
+      const install = document.getElementById("install").textContent;
+      assert.match(install, /@loag:registry=https:\/\/npm\.pkg\.github\.com/);
+      assert.match(install, /npm install @loag\/design-system/);
+      assert.doesNotMatch(install, /\.tgz|npm pack/);
+    }
 
     for (const element of document.querySelectorAll("[href], [src]")) {
       const link = element.getAttribute("href") ?? element.getAttribute("src");

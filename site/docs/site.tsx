@@ -89,14 +89,15 @@ function QuickstartGuide({ root }: { root: string }) {
       <p className="docs-lead">Add Design System to a React 19 app, load the stylesheet, and render your first components.</p>
       <div className="docs-requirements">
         <strong>Requirements</strong>
-        <span>React 19 · ESM · Node 22.13+ to build the archive</span>
+        <span>React 19 · ESM · GitHub token with <code>read:packages</code></span>
       </div>
       <section id="install" className="docs-section">
-        <h2>Install the local package</h2>
-        <p>From the design system repository, build the library and create its archive.</p>
-        <CodeBlock label="Design system repository" code={"npm ci\nnpm run build:library\nnpm pack ./dist-library"} />
-        <p>From your React app, install the archive. Adjust the path to wherever you saved it.</p>
-        <CodeBlock label="React application" code="npm install /path/to/loag-design-system-0.1.0.tgz" />
+        <h2>Install from GitHub Packages</h2>
+        <p><code>@loag/design-system</code> is published to GitHub Packages. Add an <code>.npmrc</code> file to your app’s root so npm fetches the <code>@loag</code> scope from GitHub.</p>
+        <CodeBlock label=".npmrc" code={"@loag:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}"} />
+        <p>GitHub Packages requires authentication to install, even for public packages. Create a personal access token (classic) with the <code>read:packages</code> scope, expose it as <code>NODE_AUTH_TOKEN</code>, and install the package.</p>
+        <CodeBlock label="React application" code={"export NODE_AUTH_TOKEN=<your-token>\nnpm install @loag/design-system"} />
+        <p>Keep the token out of version control. In CI, set <code>NODE_AUTH_TOKEN</code> from a secret.</p>
       </section>
       <section id="setup" className="docs-section">
         <h2>Load the styles and render a component</h2>
