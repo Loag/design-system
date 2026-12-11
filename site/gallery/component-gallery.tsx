@@ -1,9 +1,9 @@
 "use client";
 import { useState, useRef, useEffect, type ReactNode } from "react";
-import * as DS from "../design-system/components";
-import type { ThemeId } from "../design-system/colors";
+import * as DS from "../../design-system/components";
+import type { ThemeId } from "../../design-system/colors";
 import FoundationWorkbench from "./foundation-workbench";
-import { componentCatalog } from "../design-system/catalog";
+import { componentCatalog } from "../../design-system/catalog";
 
 function Specimen({
   name,
@@ -63,7 +63,7 @@ function ToastExample() {
     </DS.Inline>
   );
 }
-function Library({
+function GalleryContent({
   theme,
   onThemeChange,
   onFoundations,
@@ -1007,7 +1007,7 @@ function Library({
     </DS.DesignSystemProvider>
   );
 }
-export default function Home() {
+export default function ComponentGallery() {
   const [theme, setTheme] = useState<ThemeId>("midnight");
   const [foundations, setFoundations] = useState(false);
   return foundations ? (
@@ -1022,7 +1022,7 @@ export default function Home() {
   ) : (
     <DS.DesignSystemProvider theme={theme}>
       <DS.ToastProvider>
-        <Library
+        <GalleryContent
           theme={theme}
           onThemeChange={setTheme}
           onFoundations={() => setFoundations(true)}

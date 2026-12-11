@@ -10,8 +10,8 @@ const page = docsPages.find((entry) => entry.path === path) ?? docsPages[0];
 document.title = `${page.title} | Common core`;
 
 if (page.path === "gallery") {
-  void import("./docs/gallery").then(({ default: Gallery }) => {
-    createRoot(root).render(<StrictMode><Gallery /></StrictMode>);
+  void import("./gallery/gallery-page").then(({ default: GalleryPage }) => {
+    createRoot(root).render(<StrictMode><GalleryPage /></StrictMode>);
   });
 } else {
   const site = <StrictMode><DocsSite path={page.path} /></StrictMode>;

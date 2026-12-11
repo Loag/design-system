@@ -807,10 +807,10 @@ test("toast timing pauses on hover and focus, persistent notices require dismiss
 
 test("complete gallery mounts, switches themes, filters components and opens foundation studies", async () => {
   const { loadSource } = await import("./load-source.mjs");
-  const { default: Home } = await loadSource(
-    new URL("../app/page.tsx", import.meta.url),
+  const { default: ComponentGallery } = await loadSource(
+    new URL("../site/gallery/component-gallery.tsx", import.meta.url),
   );
-  const { container } = mount(Home);
+  const { container } = mount(ComponentGallery);
   assert.equal(container.querySelectorAll("[data-component]").length, 51);
   const light = container.querySelector('input[value="daylight"]');
   click(light);

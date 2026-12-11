@@ -33,9 +33,10 @@ npm test
 
 | Path | Role |
 | --- | --- |
-| `app/docs/` | Documentation routes, usage examples, and the static rendering entry point. |
-| `app/main.tsx` | Browser entry point for the documentation and gallery. |
-| `app/page.tsx`, `app/foundation-*.tsx` | Interactive component gallery and foundation studies. |
+| `site/docs/` | Documentation routes, usage guides, and example source. |
+| `site/main.tsx` | Browser entry point for the documentation and gallery. |
+| `site/gallery/` | Interactive component gallery and foundation studies. |
+| `site/prerender.tsx` | Build-time HTML rendering entry point. |
 | `design-system/` | React components, component catalog, shared styles, and foundation tokens. |
 | `scripts/` | HTML generation for the docs and manifest generation for the React package. |
 | `tests/` | Static site, package consumer, rendered markup, and interaction checks. |

@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
-import DocsSite, { docsPages } from "./site";
+import DocsSite, { docsPages } from "./docs/site";
 
 export const pages = docsPages.map(({ path, title }) => ({
   path,

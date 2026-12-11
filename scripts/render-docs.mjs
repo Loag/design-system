@@ -1,5 +1,5 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { pages } from "../dist/.prerender/static.js";
+import { pages } from "../dist/.prerender/prerender.js";
 
 const template = await readFile("dist/index.html", "utf8");
 

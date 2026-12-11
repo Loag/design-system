@@ -13,8 +13,8 @@
     "jsx": "react-jsx"
   },
   "include": [
-    "app/**/*.ts",
-    "app/**/*.tsx",
+    "site/**/*.ts",
+    "site/**/*.tsx",
     "design-system/**/*.ts",
     "design-system/**/*.tsx",
     "vite.config.ts"

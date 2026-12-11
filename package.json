@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "build:library": "vite build --mode library && tsc -p tsconfig.library.json && node scripts/package-library.mjs",
-    "build:docs": "vite build --base=./ && vite build --ssr app/docs/static.tsx --outDir dist/.prerender --emptyOutDir && node scripts/render-docs.mjs"
+    "build:docs": "vite build --base=./ && vite build --ssr site/prerender.tsx --outDir dist/.prerender --emptyOutDir && node scripts/render-docs.mjs"
   },
   "dependencies": {
     "react": "19.2.6",

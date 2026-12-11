@@ -15,10 +15,10 @@ test("catalog has one public export and one rendered gallery specimen for every 
   );
   assert.equal(names.length, 51);
   assert.equal(new Set(names).size, names.length);
-  const { default: Home } = await loadSource(
-    new URL("../app/page.tsx", import.meta.url),
+  const { default: ComponentGallery } = await loadSource(
+    new URL("../site/gallery/component-gallery.tsx", import.meta.url),
   );
-  const html = render(Home);
+  const html = render(ComponentGallery);
   for (const name of names) {
     assert.equal(typeof DS[name], "function", `${name} must be exported`);
     assert.equal(
@@ -49,7 +49,7 @@ test("package is standalone React ESM with declarations and CSS", async () => {
     new URL("../dist-library/index.js", import.meta.url),
     "utf8",
   );
-  assert.doesNotMatch(js, /cloudflare|wrangler|vinext|next\/|app\/page/);
+  assert.doesNotMatch(js, /cloudflare|wrangler|vinext|next\/|site\/gallery/);
   const css = await readFile(
     new URL("../dist-library/styles.css", import.meta.url),
     "utf8",

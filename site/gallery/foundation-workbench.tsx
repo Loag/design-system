@@ -6,28 +6,28 @@ import {
   TextField,
   Checkbox,
   Switch,
-} from "../design-system/components";
+} from "../../design-system/components";
 import { FoundationStudies } from "./foundation-studies";
-import { motionPresets, type Motion } from "../design-system/interaction";
+import { motionPresets, type Motion } from "../../design-system/interaction";
 import {
   shapePresets,
   shapeToCssVariables,
   type Shape,
   type BorderStyle,
   type Elevation,
-} from "../design-system/shape";
+} from "../../design-system/shape";
 import {
   densityPresets,
   spacingScale,
   spacingToCssVariables,
   type Density,
-} from "../design-system/spacing";
+} from "../../design-system/spacing";
 import {
   fontCandidates,
   typeScales,
   type FontCandidate,
   type TypeScale,
-} from "../design-system/typography";
+} from "../../design-system/typography";
 import {
   accentRoles,
   defaultTheme,
@@ -36,9 +36,9 @@ import {
   tintedColor,
   type ColorRole,
   type ThemeId,
-} from "../design-system/colors";
+} from "../../design-system/colors";
 
-export default function Home() {
+export default function FoundationWorkbench() {
   const [density, setDensity] = useState<Density>("comfortable");
   const [motion, setMotion] = useState<Motion>("quick");
   const [shape, setShape] = useState<Shape>("current");

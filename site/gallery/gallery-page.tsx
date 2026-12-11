@@ -1,9 +1,9 @@
 import { useEffect } from "react";
-import Home from "../page";
-import "../globals.css";
-import "../library.css";
+import ComponentGallery from "./component-gallery";
+import "./gallery-base.css";
+import "./component-gallery.css";
 
-export default function Gallery() {
+export default function GalleryPage() {
   useEffect(() => {
     if (window.location.hash.startsWith("#component-")) {
       document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
@@ -13,7 +13,7 @@ export default function Gallery() {
   return (
     <>
       <a className="docs-gallery-return" href="../">← Documentation</a>
-      <Home />
+      <ComponentGallery />
     </>
   );
 }

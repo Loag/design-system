@@ -5,7 +5,7 @@ import {
   iconSizes,
   motionPresets,
   type Motion,
-} from "../design-system/interaction";
+} from "../../design-system/interaction";
 
 type Props = {
   motion: Motion;
