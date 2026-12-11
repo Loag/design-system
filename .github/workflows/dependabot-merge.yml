@@ -4,19 +4,28 @@ on:
   workflow_run:
     workflows: [CI and package release]
     types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Dependabot pull request number
+        required: true
+        type: number
 
 permissions: {}
 
 jobs:
   merge:
     if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') ||
+      (github.event_name == 'workflow_run' &&
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.actor.login == 'dependabot[bot]'
+      github.event.workflow_run.actor.login == 'dependabot[bot]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: read
+      actions: read
     steps:
       - uses: actions/checkout@v6
         with:

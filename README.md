@@ -49,6 +49,8 @@ npm test
 
 Dependabot PRs targeting `master` are squash-merged after CI passes for the current PR head and base. Automatic merges cover stable patch and minor npm upgrades confined to the two package files. Major upgrades, prereleases, and other manifest changes stay in review.
 
+To retry an eligible PR manually, open **Actions → Merge Dependabot updates → Run workflow**, select `master`, and enter the PR number. The manual run uses the same merge checks.
+
 ## Documentation deployment
 
 Before the first release, set **Settings → Pages → Source** to **GitHub Actions**. Each release tag deploys the verified site to the `/design-system/` project path. The deployment job reports the site URL. See [GitHub's Pages publishing setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).

@@ -46,20 +46,52 @@ function api(path, ...args) {
   return JSON.parse(execFileSync("gh", ["api", path, ...args], { encoding: "utf8" }));
 }
 
+export function passedCI(run, pr) {
+  if (run?.event !== "pull_request" || run.conclusion !== "success" ||
+      run.actor?.login !== "dependabot[bot]" || run.pull_requests?.length !== 1) return false;
+
+  const [tested] = run.pull_requests;
+  return tested.number === pr.number &&
+    tested.base.ref === "master" &&
+    tested.head.repo?.id === pr.head.repo.id &&
+    tested.base.repo?.id === pr.base.repo.id &&
+    run.head_sha === pr.head.sha &&
+    tested.head.sha === pr.head.sha &&
+    tested.base.sha === pr.base.sha;
+}
+
 function mergeAfterCI() {
-  const { workflow_run: run } = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
+  const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
+  const manual = process.env.GITHUB_EVENT_NAME === "workflow_dispatch";
+  const number = Number(manual ? event.inputs?.pr_number : event.workflow_run?.pull_requests?.[0]?.number);
+  if (!Number.isSafeInteger(number) || number < 1) {
+    if (manual) throw new Error("Enter a positive pull request number.");
+    return;
+  }
+
   const repository = process.env.GITHUB_REPOSITORY;
   const endpoint = `repos/${repository}`;
-  const [tested] = run.pull_requests;
-  if (run.pull_requests.length !== 1 || tested.base.ref !== "master" ||
-      tested.head.sha !== run.head_sha || tested.head.repo.id !== tested.base.repo.id) return;
-
-  const prPath = `${endpoint}/pulls/${tested.number}`;
+  const prPath = `${endpoint}/pulls/${number}`;
   const pr = api(prPath);
   if (pr.state !== "open" || pr.draft || pr.user.login !== "dependabot[bot]" ||
       pr.base.ref !== "master" || pr.base.repo.full_name !== repository ||
-      pr.head.repo.full_name !== repository || pr.head.sha !== tested.head.sha ||
-      pr.base.sha !== tested.base.sha) return;
+      pr.head.repo?.full_name !== repository) {
+    console.log(`PR #${number} is not an open Dependabot PR targeting master in this repository.`);
+    return;
+  }
+
+  let run = event.workflow_run;
+  if (manual) {
+    const query = new URLSearchParams({ event: "pull_request", head_sha: pr.head.sha });
+    const { workflow_runs: runs } = api(`${endpoint}/actions/workflows/ci.yml/runs?${query}`);
+    run = runs.find((candidate) =>
+      candidate.pull_requests?.some((item) => item.number === pr.number),
+    );
+  }
+  if (!passedCI(run, pr)) {
+    console.log(`PR #${number} needs a successful CI run for its current head and master base.`);
+    return;
+  }
 
   const allowedFiles = ["package.json", "package-lock.json"];
   const files = api(`${prPath}/files`);
@@ -80,7 +112,7 @@ function mergeAfterCI() {
   }
 
   const result = api(`${prPath}/merge`, "--method", "PUT",
-    "-f", "merge_method=squash", "-f", `sha=${tested.head.sha}`,
+    "-f", "merge_method=squash", "-f", `sha=${pr.head.sha}`,
   );
   if (!result.merged) throw new Error(result.message);
   console.log(`Squash-merged Dependabot PR #${pr.number}.`);
