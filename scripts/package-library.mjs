@@ -4,6 +4,7 @@ await copyFile(
   "dist-library/styles.css",
 );
 await copyFile("design-system/COMPONENTS.md", "dist-library/README.md");
+await writeFile("dist-library/types/styles.css.d.ts", "export {};\n");
 await writeFile(
   "dist-library/package.json",
   JSON.stringify(
@@ -18,7 +19,10 @@ await writeFile(
       types: "./types/index.d.ts",
       exports: {
         ".": { types: "./types/index.d.ts", import: "./index.js" },
-        "./styles.css": "./styles.css",
+        "./styles.css": {
+          types: "./types/styles.css.d.ts",
+          default: "./styles.css",
+        },
       },
       sideEffects: ["*.css"],
       peerDependencies: { react: "^19.0.0" },

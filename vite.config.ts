@@ -14,7 +14,6 @@ export default defineConfig(({ mode }) => ({
           },
           rolldownOptions: {
             external: ["react", "react/jsx-runtime"],
-            output: { banner: '"use client";' },
           },
         }
       : undefined,
