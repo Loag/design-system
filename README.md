@@ -59,7 +59,7 @@ If the `github-pages` environment restricts deployments by ref, add a deployment
 
 ## Release
 
-GitHub Actions checks pull requests, pushes to `master`, and version tags. To release, commit the version in `package.json` and `package-lock.json`, then push a matching tag such as `v0.1.0`. After verification, the workflow publishes the packed library to GitHub Packages and deploys the documentation to GitHub Pages.
+GitHub Actions checks pull requests, pushes to `master`, and version tags. To release, commit the version in `package.json` and `package-lock.json`, then push a matching tag such as `v0.1.0`. After verification, the workflow publishes the packed library to GitHub Packages and deploys the documentation to GitHub Pages. Once the package is published, the publish job creates a GitHub release for the tag with automatically generated notes.
 
 See [LICENSE](LICENSE) for the Apache 2.0 license.
 
@@ -73,7 +73,7 @@ See [LICENSE](LICENSE) for the Apache 2.0 license.
 | `site/prerender.tsx` | Build-time HTML rendering entry point. |
 | `design-system/` | React components, component catalog, shared styles, and foundation tokens. |
 | `scripts/` | Docs generation, package assembly, and Dependabot merge checks. |
-| `.github/workflows/` | Verification, GitHub Packages publishing, and GitHub Pages deployment. |
+| `.github/workflows/` | Verification, GitHub Packages publishing, GitHub release creation, and GitHub Pages deployment. |
 | `.github/dependabot.yml` | Weekly npm dependency update checks. |
 | `tests/` | Static site, package consumer, rendered markup, interaction, and Dependabot checks. |
 
