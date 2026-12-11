@@ -1,4 +1,4 @@
-/* Common core. Import once; theme values come from DesignSystemProvider. */
+/* Design System. Import once; theme values come from DesignSystemProvider. */
 .ds-root {
   font-family: var(--ds-font-family, "Trebuchet MS", "Segoe UI", sans-serif);
   font-size: 16px;

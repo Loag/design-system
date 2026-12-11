@@ -900,7 +900,7 @@ function GalleryContent({
       </a>
       <aside className="library-sidebar">
         <a href="#top" className="library-brand">
-          Common core<span>Arcade component library</span>
+          Design System<span>Arcade component library</span>
         </a>
         <DS.Navigation
           label="Component groups"
@@ -995,7 +995,7 @@ function GalleryContent({
         ))}
         <footer className="library-footer">
           <DS.Text size="small" muted>
-            Common core ·{" "}
+            Design System ·{" "}
             {componentCatalog.reduce(
               (count, group) => count + group.components.length,
               0,

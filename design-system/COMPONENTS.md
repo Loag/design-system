@@ -1,4 +1,4 @@
-# Common core React library
+# Design System React library
 
 The complete v1 library contains 51 components. It uses the approved Arcade Midnight and Daylight foundation. React 19 is the only peer dependency; no hosting, router, database, icon-library, or CSS framework dependency is required by the built package.
 
@@ -14,8 +14,8 @@ import {
   Button,
   TextField,
   Stack,
-} from "@common-core/react";
-import "@common-core/react/styles.css";
+} from "@loag/design-system";
+import "@loag/design-system/styles.css";
 
 function Profile() {
   return (

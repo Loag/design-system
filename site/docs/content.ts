@@ -8,7 +8,7 @@ import TableExample from "./examples/table";
 import tableSource from "./examples/table.tsx?raw";
 
 export function packageExample(source: string) {
-  return `"use client";\n\n${source.replace("../../../design-system/components", "@common-core/react").trim()}`;
+  return `"use client";\n\n${source.replace("../../../design-system/components", "@loag/design-system").trim()}`;
 }
 
 export const componentDocs = [

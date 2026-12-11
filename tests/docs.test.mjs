@@ -23,7 +23,7 @@ test("docs pages have static content and working links under a nested base", asy
   for (const [path, title] of pages) {
     const html = await readFile(join(dist, path, "index.html"), "utf8");
     const document = parser.parseFromString(html, "text/html");
-    assert.equal(document.title, `${title} | Common core`);
+    assert.equal(document.title, `${title} | Design System`);
     assert.equal(document.querySelector("#root").dataset.page, path.replace(/\/$/, ""));
     if (path !== "gallery/") assert.equal(document.querySelector("h1").textContent, title);
     if (path === "components/") {

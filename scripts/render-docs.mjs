@@ -8,7 +8,7 @@ for (const { path, title, html } of pages) {
   const prefix = "../".repeat(path.split("/").filter(Boolean).length);
   const page = template
     .replace(/((?:src|href)=")\.\//g, `$1${prefix || "./"}`)
-    .replace(/<title>.*?<\/title>/, () => `<title>${title} | Common core</title>`)
+    .replace(/<title>.*?<\/title>/, () => `<title>${title} | Design System</title>`)
     .replace('<div id="root"></div>', () => `<div id="root" data-page="${path}">${html}</div>`);
   await mkdir(destination, { recursive: true });
   await writeFile(`${destination}/index.html`, page);

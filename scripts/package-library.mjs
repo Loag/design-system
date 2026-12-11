@@ -9,11 +9,11 @@ await writeFile(
   "dist-library/package.json",
   JSON.stringify(
     {
-      name: "@common-core/react",
+      name: "@loag/design-system",
       version: "0.1.0",
       type: "module",
       description:
-        "Common core React components with the approved Arcade design foundations.",
+        "React components with TypeScript declarations and built-in Midnight and Daylight themes.",
       main: "./index.js",
       module: "./index.js",
       types: "./types/index.d.ts",

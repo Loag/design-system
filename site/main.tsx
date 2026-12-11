@@ -7,7 +7,7 @@ import "./docs/styles.css";
 const root = document.getElementById("root")!;
 const path = root.dataset.page ?? window.location.pathname.replace(/^\/+|\/+$/g, "");
 const page = docsPages.find((entry) => entry.path === path) ?? docsPages[0];
-document.title = `${page.title} | Common core`;
+document.title = `${page.title} | Design System`;
 
 if (page.path === "gallery") {
   void import("./gallery/gallery-page").then(({ default: GalleryPage }) => {

@@ -13,11 +13,11 @@ const exec = promisify(execFile);
 const root = fileURLToPath(new URL("../", import.meta.url));
 
 test("the packed library builds and renders in a separate React consumer", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "common-core-consumer-"));
+  const directory = await mkdtemp(join(tmpdir(), "design-system-consumer-"));
   try {
     await writeFile(
       join(directory, "package.json"),
-      JSON.stringify({ name: "common-core-consumer", private: true, type: "module" }),
+      JSON.stringify({ name: "design-system-consumer", private: true, type: "module" }),
     );
     const npmOptions = {
       cwd: directory,
@@ -47,7 +47,7 @@ test("the packed library builds and renders in a separate React consumer", async
     }
 
     const packageSource = await readFile(
-      join(directory, "node_modules", "@common-core", "react", "index.js"),
+      join(directory, "node_modules", "@loag", "design-system", "index.js"),
       "utf8",
     );
     assert.match(packageSource, /^"use client";/);
@@ -55,7 +55,7 @@ test("the packed library builds and renders in a separate React consumer", async
     await writeFile(
       join(directory, "consumer.tsx"),
       `
-import { DesignSystemProvider, Button, TextField, Table, Combobox, type ButtonProps } from "@common-core/react";
+import { DesignSystemProvider, Button, TextField, Table, Combobox, type ButtonProps } from "@loag/design-system";
 const props: ButtonProps = { variant: "secondary", loading: false };
 const app = <DesignSystemProvider theme="daylight"><Button {...props}>Save</Button><TextField label="Name" required /><Combobox label="Team" options={[{value:"a",label:"A"}]} value="a" onValueChange={value => value.toUpperCase()} /><Table caption="Records" rows={[{id:"a",count:2}]} rowKey={row=>row.id} columns={[{key:"count",header:"Count",cell:row=>row.count}]} /></DesignSystemProvider>;
 export { app };
@@ -64,7 +64,7 @@ export { app };
     await writeFile(
       join(directory, "main.ts"),
       `import { createRoot } from "react-dom/client";
-import "@common-core/react/styles.css";
+import "@loag/design-system/styles.css";
 import { app } from "./consumer.js";
 createRoot(document.getElementById("root")!).render(app);
 `,

@@ -86,7 +86,7 @@ function ComponentIndex({ root }: { root: string }) {
 function QuickstartGuide({ root }: { root: string }) {
   return (
     <>
-      <p className="docs-lead">Add Common core to a React 19 app, load the stylesheet, and render your first components.</p>
+      <p className="docs-lead">Add Design System to a React 19 app, load the stylesheet, and render your first components.</p>
       <div className="docs-requirements">
         <strong>Requirements</strong>
         <span>React 19 · ESM · Node 22.13+ to build the archive</span>
@@ -96,12 +96,12 @@ function QuickstartGuide({ root }: { root: string }) {
         <p>From the design system repository, build the library and create its archive.</p>
         <CodeBlock label="Design system repository" code={"npm ci\nnpm run build:library\nnpm pack ./dist-library"} />
         <p>From your React app, install the archive. Adjust the path to wherever you saved it.</p>
-        <CodeBlock label="React application" code="npm install /path/to/common-core-react-0.1.0.tgz" />
+        <CodeBlock label="React application" code="npm install /path/to/loag-design-system-0.1.0.tgz" />
       </section>
       <section id="setup" className="docs-section">
         <h2>Load the styles and render a component</h2>
         <p>Import the stylesheet once from your app entry point. Wrap the UI in <code>DesignSystemProvider</code> to supply theme tokens.</p>
-        <CodeBlock label="main.tsx" code={'import "@common-core/react/styles.css";'} />
+        <CodeBlock label="main.tsx" code={'import "@loag/design-system/styles.css";'} />
         <div className="docs-preview"><Quickstart /></div>
         <CodeBlock label="App.tsx" code={packageExample(quickstartSource)} />
         <p>Use <code>theme="midnight"</code> or <code>theme="daylight"</code>. The provider defaults to Midnight.</p>
@@ -110,7 +110,7 @@ function QuickstartGuide({ root }: { root: string }) {
         <h2>Use the Next.js App Router</h2>
         <p>Import the stylesheet from the root layout. Put event handlers and state in a client component.</p>
         <CodeBlock label="app/layout.tsx" code={`import type { ReactNode } from "react";
-import "@common-core/react/styles.css";
+import "@loag/design-system/styles.css";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return <html lang="en"><body>{children}</body></html>;
@@ -144,7 +144,7 @@ export default function DocsSite({ path }: { path: string }) {
       <a className="docs-skip" href="#main">Skip to content</a>
       <header className="docs-header">
         <div className="docs-header-inner">
-          <a className="docs-brand" href={root}><span aria-hidden="true">✳</span> Common core</a>
+          <a className="docs-brand" href={root}><span aria-hidden="true">✳</span> Design System</a>
           <nav aria-label="Primary">
             {navLink("components", "Components")}
             {navLink("gallery", "Gallery")}

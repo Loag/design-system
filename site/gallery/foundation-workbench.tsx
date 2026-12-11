@@ -112,7 +112,7 @@ export default function FoundationWorkbench() {
       <aside className="index">
         <a className="identity" href="#top">
           <span className="identity-mark" aria-hidden="true" />
-          Common core
+          Design System
         </a>
         <p className="index-caption">Design system / study 03</p>
         <nav aria-label="Specimens">
@@ -660,7 +660,7 @@ export default function FoundationWorkbench() {
           ]}
         />
         <footer>
-          Common core{" "}
+          Design System{" "}
           <span>Midnight + Daylight · Approved design-system base</span>
         </footer>
       </main>
