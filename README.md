@@ -70,6 +70,7 @@ See [LICENSE](LICENSE) for the Apache 2.0 license.
 | `design-system/` | React components, component catalog, shared styles, and foundation tokens. |
 | `scripts/` | HTML generation for the docs and manifest generation for the React package. |
 | `.github/workflows/` | Verification, GitHub Packages publishing, and GitHub Pages deployment. |
+| `.github/dependabot.yml` | Weekly npm dependency update checks. |
 | `tests/` | Static site, package consumer, rendered markup, and interaction checks. |
 
 See the [foundation documentation](design-system/README.md) and [design direction](DESIGN-DIRECTION.md) for the tokens and visual baseline.
