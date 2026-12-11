@@ -1,4 +1,7 @@
-import { copyFile, writeFile } from "node:fs/promises";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
+
+const { version, license } = JSON.parse(await readFile("package.json", "utf8"));
+
 await copyFile(
   "design-system/components/styles.css",
   "dist-library/styles.css",
@@ -11,8 +14,13 @@ await writeFile(
   JSON.stringify(
     {
       name: "@loag/design-system",
-      version: "0.1.0",
-      license: "Apache-2.0",
+      version,
+      license,
+      repository: {
+        type: "git",
+        url: "git+https://github.com/Loag/design-system.git",
+      },
+      publishConfig: { registry: "https://npm.pkg.github.com" },
       type: "module",
       description:
         "React components with TypeScript declarations and built-in Midnight and Daylight themes.",
@@ -36,7 +44,7 @@ await writeFile(
 );
 
 // Make declaration imports resolve in both bundler and NodeNext consumers.
-const { readdir, readFile, stat } = await import("node:fs/promises");
+const { readdir, stat } = await import("node:fs/promises");
 const { dirname, join } = await import("node:path");
 async function declarations(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {

@@ -37,6 +37,13 @@ test("package is standalone React ESM with declarations and CSS", async () => {
       "utf8",
     ),
   );
+  const rootPackage = JSON.parse(
+    await readFile(new URL("../package.json", import.meta.url), "utf8"),
+  );
+  assert.equal(pkg.version, rootPackage.version);
+  assert.equal(pkg.license, "Apache-2.0");
+  assert.equal(pkg.repository.url, "git+https://github.com/Loag/design-system.git");
+  assert.equal(pkg.publishConfig.registry, "https://npm.pkg.github.com");
   assert.deepEqual(pkg.peerDependencies, { react: "^19.0.0" });
   for (const file of [
     "index.js",
