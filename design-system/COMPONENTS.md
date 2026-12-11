@@ -4,6 +4,8 @@ The complete v1 library contains 51 components. It uses the approved Arcade Midn
 
 ## Installation and imports
 
+The package uses ESM and requires React 19. Import the stylesheet once from your app's entry point or root layout.
+
 Run `npm run build` in the repository to build the gallery and `dist-library/`. Run `npm pack ./dist-library` to produce an installable local archive (nothing is published). Install that archive in a React application, then:
 
 ```tsx
@@ -30,6 +32,8 @@ function Profile() {
 ```
 
 For source usage inside this repository, import from `design-system/components` and import `design-system/components/styles.css` once. Token modules remain available from `design-system/colors`, `spacing`, `shape`, `typography`, and `interaction`. The built package also exports the tokens and component catalog.
+
+In a Next.js App Router app, import the stylesheet from the root layout. Define callbacks such as `onClick` and `onValueChange` in a client component. The package entry point, including its token exports, is a client boundary.
 
 ## Common behavior
 
