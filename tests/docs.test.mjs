@@ -6,8 +6,9 @@ import { fileURLToPath } from "node:url";
 import { Window } from "happy-dom";
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
+const pagesBase = new URL("https://loag.github.io/design-system/");
 
-test("docs pages have static content and working links under a nested base", async () => {
+test("docs pages have static content and working links at the GitHub Pages project path", async () => {
   const { DOMParser } = new Window();
   const parser = new DOMParser();
   const pages = new Map([
@@ -32,12 +33,13 @@ test("docs pages have static content and working links under a nested base", asy
 
     for (const element of document.querySelectorAll("[href], [src]")) {
       const link = element.getAttribute("href") ?? element.getAttribute("src");
-      const target = new URL(link, `https://example.test/reference/${path}`);
-      assert.ok(target.pathname.startsWith("/reference/"), `${path}: ${link}`);
+      const target = new URL(link, new URL(path, pagesBase));
+      assert.equal(target.origin, pagesBase.origin, `${path}: ${link}`);
+      assert.ok(target.pathname.startsWith(pagesBase.pathname), `${path}: ${link}`);
       if (link.startsWith("#")) {
         assert.ok(document.getElementById(target.hash.slice(1)), `${path}: ${link}`);
       } else {
-        const file = target.pathname.slice("/reference/".length);
+        const file = target.pathname.slice(pagesBase.pathname.length);
         await access(join(dist, file, file.endsWith("/") || file === "" ? "index.html" : ""));
       }
     }

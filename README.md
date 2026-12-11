@@ -47,9 +47,15 @@ npm test
 - `npm run build:library` generates the package in `dist-library/`.
 - `npm run start` previews the static build locally.
 
+## Documentation deployment
+
+Before the first release, set **Settings → Pages → Source** to **GitHub Actions**. Each release tag deploys the verified site to the `/design-system/` project path. The deployment job reports the site URL. See [GitHub's Pages publishing setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+
+If the `github-pages` environment restricts deployments by ref, add a deployment tag rule for `v*`.
+
 ## Release
 
-GitHub Actions checks pull requests, pushes to `master`, and version tags. To release, commit the version in `package.json` and `package-lock.json`, then push a matching tag such as `v0.1.0`. After verification, the workflow publishes the packed library to GitHub Packages using the repository's GitHub Actions token.
+GitHub Actions checks pull requests, pushes to `master`, and version tags. To release, commit the version in `package.json` and `package-lock.json`, then push a matching tag such as `v0.1.0`. After verification, the workflow publishes the packed library to GitHub Packages and deploys the documentation to GitHub Pages.
 
 See [LICENSE](LICENSE) for the Apache 2.0 license.
 
@@ -63,7 +69,7 @@ See [LICENSE](LICENSE) for the Apache 2.0 license.
 | `site/prerender.tsx` | Build-time HTML rendering entry point. |
 | `design-system/` | React components, component catalog, shared styles, and foundation tokens. |
 | `scripts/` | HTML generation for the docs and manifest generation for the React package. |
-| `.github/workflows/` | Verification and GitHub Packages publishing. |
+| `.github/workflows/` | Verification, GitHub Packages publishing, and GitHub Pages deployment. |
 | `tests/` | Static site, package consumer, rendered markup, and interaction checks. |
 
 See the [foundation documentation](design-system/README.md) and [design direction](DESIGN-DIRECTION.md) for the tokens and visual baseline.
